@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8">
+<title>My money plan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money plan">
+<meta name="theme-color" content="#bfe3ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17404f" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(overpass-400.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(overpass-600.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(overpass-800.woff2) format('woff2')}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#eef4f2);--sea:light-dark(#bfe3ee,#17404f);--brown:light-dark(#a8551b,#e39a63);--hot:light-dark(#c70f74,#ff7dbb);--onhot:light-dark(#fff,#0d1c24);--line:light-dark(#c9c8b4,#36505c);--field:light-dark(#fff,#142a35);--soft:light-dark(#4b5b64,#b3c4ca)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}*,::before,::after{box-sizing:border-box}*{min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:22px;font-weight:800}h2{font-size:clamp(28px,5vw,38px);line-height:1.1;font-weight:800}h3{font-size:19px;font-weight:800}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+.sea{background:var(--sea)}
+header .in{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;padding-top:16px}
+#status{font-size:14px}
+nav{display:flex;overflow-x:auto;gap:2px;padding-top:10px}
+nav a{flex:none;font-size:17px;padding:10px clamp(8px,2.2vw,14px);min-height:44px;color:inherit;text-decoration:none;font-weight:600;border-radius:8px 8px 0 0}
+nav a[aria-current]{background:var(--bg)}
+a{color:var(--hot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button{font:600 16px Overpass,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+button.go{background:var(--hot);border-color:var(--hot);color:var(--onhot)}
+button.x{border-color:transparent;padding:8px;text-decoration:underline;font-weight:400;font-size:15px}
+section{display:none;padding-block:28px 56px}section.on{display:block}
+section>*+*{margin-top:20px}
+.hint{color:var(--soft);font-size:15px;max-width:66ch}
+#ex{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:14px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;background:var(--sea);border-radius:14px;padding:clamp(18px,4vw,36px)}
+.big{font-size:clamp(46px,9vw,76px);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.bar i{display:block;height:18px;min-width:2px;border-radius:3px;background:var(--ink)}.bar b{text-align:right}
+.bar.hot i{background:var(--hot)}.bar.br i{background:var(--brown)}
+#route{list-style:none;margin-block:20px 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#route li{position:relative;padding:34px 10px 0 0;font-size:15px;line-height:1.3}
+#route li::before{content:"";position:absolute;top:10px;left:0;right:0;height:5px;background:var(--line)}
+#route li:last-child::before{right:auto;width:12px}
+#route li::after{content:"";position:absolute;top:1px;left:0;width:23px;height:23px;border-radius:50%;background:var(--bg);border:5px solid var(--line)}
+#route .done::before{background:var(--hot)}#route .done::after{background:var(--hot);border-color:var(--hot)}
+#route .now{font-weight:800}#route .now::after{border-color:var(--hot)}
+#next{border-top:3px solid var(--hot);padding-top:14px;font-size:18px;max-width:66ch}
+.row{display:grid;gap:10px 12px;align-items:end;padding:14px 0;border-top:1px solid var(--line)}
+.r-bills{grid-template-columns:2fr 1fr 1fr 1.1fr 1.3fr auto}.r-jobs{grid-template-columns:2fr 1fr 1.2fr auto}.r-tips{grid-template-columns:minmax(0,200px) minmax(0,160px) auto;justify-content:start}
+.logform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;background:var(--sea);border-radius:14px;padding:clamp(18px,4vw,32px)}.logform h2,.logform p,.logform .w{grid-column:1/-1}#tip-amt,#pd-amt,#bl-amt{font-size:26px;font-weight:800;min-height:56px}#tip-date,#pd-date,#pd-job,#bl-name,#bl-per,#bl-due,.logform button{min-height:56px}
+#bks{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}#bks button{grid-column:auto;display:block;text-align:left;background:var(--bg);padding:10px 12px;line-height:1.25;overflow-wrap:anywhere}#bks span{display:block;font-size:14px;font-weight:400}#bks .meter{height:7px;margin:7px 0 0;background:var(--line)}#bks .over span{color:var(--hot);font-weight:800}.log>label,.log>p{grid-column:1/-1}#sp-amt{font-size:26px;font-weight:800;min-height:56px}
+.r-buckets{grid-template-columns:2fr 1fr 1fr auto}
+.log{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:center}.log button{grid-column:1/-1}.sea2 .meter{margin-top:12px;background:var(--bg)}
+.stack2>*+*{margin-top:20px}#more1 .month{margin-bottom:20px}
+.lks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 28px}.lk{display:block;padding:14px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}.lk b{display:block;font-size:19px}.lk b::after{content:" ›";color:var(--hot)}.lk span{color:var(--soft)}.back a{display:inline-block;padding:8px 0}
+.clr.sure{color:var(--onhot);background:var(--hot);border-color:var(--hot)}
+#soon li{grid-template-columns:minmax(0,1fr) auto}#soon b{font-size:20px}#soon small{display:block;font-size:14px;color:var(--soft)}
+.upd{border:2px solid var(--hot);border-radius:12px;padding:16px}.upd p{margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.wb .x{padding-inline:2px}.qs .wb input{font-size:16px;padding-inline:8px}.wb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end;padding:14px 0;border-top:1px solid var(--ink)}.wb .x{justify-self:end}
+.do{list-style:none;margin:0;padding:0}.do li{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr);gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line);font-size:17px}.do b{font-size:26px;font-weight:800}
+#billlist li{grid-template-columns:minmax(0,1fr) auto}#billlist b{font-size:22px}#billlist small{display:block;font-size:14px;color:var(--soft)}
+body:not(.hh) .who{display:none}.hh .row.r-jobs,.hh .row.r-bills,.hh .row.r-debts,.hh .row.r-tips{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));justify-content:stretch}.r-people{grid-template-columns:minmax(0,320px) auto;justify-content:start}
+#hm-form button{align-self:end}.acts button{margin:0 8px 8px 0}
+main{padding-bottom:130px!important}.note{border:2px solid var(--hot);border-radius:12px;padding:16px;background:var(--bg)}.note ol{padding-left:22px;margin:8px 0 0}.note p{margin-bottom:10px}
+.stb{display:inline-grid!important}.sg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}.sg b{overflow-wrap:anywhere}.sg small{color:var(--soft);font-size:14px;grid-column:1/-1}.sg label{grid-column:1/-1}#st-rows h3{margin-top:24px}
+.wkb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}.wkb .meter{grid-column:1/-1;height:10px;margin:4px 0 0}.wkb.w i{background:var(--brown)}.wkb.over span{color:var(--hot);font-weight:800}#af-out{font-size:18px}#af-out b{display:block;font-size:26px;line-height:1.2;margin-bottom:8px}.note{border:2px solid var(--hot);border-radius:12px;padding:16px}.note p{margin-bottom:10px;max-width:66ch}
+.heads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;max-width:520px}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:center}.quick a,.acts a{display:grid;place-items:center;min-height:56px;padding:8px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:inherit;font-weight:600;text-decoration:none;text-align:center}
+.do.sm li{grid-template-columns:minmax(0,1fr) auto;padding:9px 0;font-size:16px}.do.sm b{font-size:18px}.do.sm small{display:block;font-size:14px;color:var(--soft)}
+.rl{padding:12px 0;border-top:1px solid var(--line)}.rl p{display:flex;justify-content:space-between;gap:12px;font-size:17px}.rl div{position:relative;height:20px;margin:6px 0;border-radius:4px;background:var(--line)}.rl i{display:block;height:100%;border-radius:4px;background:var(--ink)}.rl.w i{background:var(--brown)}.rl.s i{background:var(--hot)}.rl u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink)}
+.job{padding:16px 0;border-top:1px solid var(--line)}.job .acts{margin-top:10px}.job .acts a{min-height:44px}
+.month{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px 32px;align-items:center}
+body.new #v-summary>*:not(#hello):not(#inst){display:none}body:not(.new) #hello{display:none}
+#hello,.card{background:var(--sea);border-radius:14px;padding:clamp(20px,5vw,40px)}#hello>*+*,.card>*+*{margin-top:14px}.acts{display:flex;flex-wrap:wrap;gap:10px}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end;max-width:560px}.qs .w{grid-column:1/-1}.qs input,.qs select{min-height:52px;font-size:18px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.three>div{border-top:4px solid var(--ink);padding-top:10px}
+#split{border-top:3px solid var(--ink);padding-top:10px}
+summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}footer{border-top:1px solid var(--line);padding-block:16px 40px}footer>*+*{margin-top:12px}
+#chart{display:block;width:100%;height:230px}#chart text{font:600 14px Overpass,system-ui,sans-serif;fill:var(--ink)}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.r-goals{grid-template-columns:1.6fr 1fr 1fr 1fr 1.2fr auto}.r-debts{grid-template-columns:1.6fr 1fr 1fr 1fr 1.3fr auto}
+.r-irr{grid-template-columns:2fr 1fr 1fr auto}.r-spends,.r-pays{grid-template-columns:2fr 1fr 1fr auto}
+.out{grid-column:1/-1;font-size:15px}.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:6px}.meter i{display:block;height:100%;background:var(--hot)}
+label{display:block;font-size:14px;font-weight:600}
+input,select,textarea{display:block;width:100%;min-height:44px;margin-top:3px;padding:8px 10px;font:16px Overpass,system-ui,sans-serif;color:inherit;background:var(--field);border:1px solid var(--soft);border-radius:7px}
+label.ck{display:flex;gap:8px;align-items:center;min-height:44px}.ck input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--hot)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.two>div{border-top:4px solid var(--ink);padding-top:12px}
+.mid{font-size:30px;font-weight:800;line-height:1.2}
+.pay{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px}
+ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:460px;display:none;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px}
+#toast button{border-color:currentColor}
+@media(max-width:680px){.top,.two,.month,.three{grid-template-columns:minmax(0,1fr)}
+.r-bills,.r-jobs,.r-goals,.r-debts,.r-irr,.r-spends,.r-pays,.r-buckets{grid-template-columns:repeat(2,minmax(0,1fr))}.row:not(.r-tips)>:first-child{grid-column:1/-1}.r-tips{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}.r-jobs .x,.r-irr .x,.r-spends .x,.r-pays .x,.r-buckets .x{grid-column:1/-1}.logform{grid-template-columns:repeat(2,minmax(0,1fr))}.logform button{grid-column:1/-1}
+.row .x{justify-self:start}
+#route{grid-template-columns:1fr}#route li{padding:0 0 20px 38px}#route li::before{top:10px;bottom:-10px;left:9px;right:auto;width:5px;height:auto}#route li:last-child::before{display:none}
+.bar{grid-template-columns:7.2em minmax(0,1fr) 4.8em}}
+</style></head><body>
+<div class="sea"><header><div class="in"><h1>My money plan</h1><span id="status" role="status">Saved on this device</span></div></header>
+<nav class="in" aria-label="Sections"><a href="#summary">Summary</a><a href="#jobs-page">Jobs</a><a href="#my-bills">Bills</a><a href="#plan">Spend</a><a href="#more">More</a></nav></div>
+<main class="in">
+<div id="ex"><span id="extext"></span><button id="exbtn"></button></div>
+
+<section id="v-summary">
+<div class="note" id="inst" hidden><p><b id="inst-h"></b></p><ol><li>Tap the Share button in Safari. It's a square with an arrow pointing up.</li><li>Tap Add to Home Screen, then Add.</li><li>Close Safari and open Money plan from your home screen.</li></ol></div>
+<div class="note" id="bkn" hidden><p id="bkn-t"></p><button data-bkfile="1">Save a backup file</button></div>
+<div id="hello"><h2>Hi! Let's set up your money plan</h2><p style="max-width:52ch">Answer a few easy questions, one at a time. Guesses are fine. Start with your jobs, then your bills. The app works out the rest.</p><div class="acts"><button class="go" data-go="setup">Start</button><button id="exbtn2">Show me an example</button></div></div>
+<div class="top"><div><h2 id="sm-h">Left to spend this week</h2><div class="big" id="sm-wk"></div><p id="sm-note"></p></div>
+<div class="quick"><a href="#payday">I got paid</a><a href="#tips">I made tips</a><a href="#plan">I spent money</a><a href="#my-bills">Add a bill</a><a href="#afford" style="grid-column:1/-1">Can I afford it?</a></div></div>
+<div class="upd" hidden><p></p><button data-upd="1">Update my weekly spending</button></div>
+<div class="two"><div><h3>This week's spending</h3><div id="sm-bk" style="margin-top:8px"></div></div>
+<div><h3>Bills coming up</h3><p class="mid" id="sm-due"></p><ol class="do sm" id="sm-bills"></ol></div></div>
+<div><h3>Needs, wants and savings</h3><p class="hint" id="sm-rt"></p><div id="sm-rule"></div></div>
+<div class="two"><div><h3>Money coming in</h3><p class="mid" id="sm-inc"></p><ol class="do sm" id="sm-jobs"></ol></div>
+<div><h3>Saved</h3><p class="mid" id="sm-sav"></p><p><a href="#goals">See my goals</a></p><h3 style="margin-top:20px">Owed</h3><p class="mid" id="sm-owe"></p><p><a href="#debt">See what I owe</a></p></div></div>
+<div id="sm-fair"></div>
+<p id="next"></p>
+</section>
+
+<section id="v-jobs-page">
+<h2>My jobs</h2>
+<div id="jobcards"></div>
+<p id="incout"></p>
+<form id="jobform" class="logform"><h2>Add a job</h2><label class="w">Where do you work?<input id="jb-name" type="text" maxlength="60"></label><label class="w who">Whose job is it?<select id="jb-who"></select></label><label>Usual paycheque<input id="jb-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><label>How often<select id="jb-freq"><option value="weekly">Every week</option><option value="biweekly" selected>Every 2 weeks</option><option value="semi">Twice a month</option><option value="monthly">Once a month</option></select></label><button class="go">Add job</button><p class="hint" style="color:inherit">Use the amount that lands in your bank account. Don't count tips here.</p></form>
+<details><summary>Change or remove a job</summary><div id="jobs"></div></details>
+</section>
+
+<section id="v-afford"><p class="back"><a href="#summary">‹ Back to Summary</a></p>
+<form class="logform" id="afform"><h2>Can I afford it?</h2><label>How much is it?<input id="af-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><label>How much is in my account?<input id="af-cash" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><button class="go">Check</button><p class="hint" style="color:inherit">Your account amount is optional, but it helps. The app holds back money for bills that are due before your next payday.</p></form>
+<div id="af-out" role="status"></div>
+</section>
+
+<section id="v-plan">
+<div class="top sea2"><div><h2 id="wkh">This week you can still spend</h2><div class="big" id="wk"></div><div class="meter"><i id="wkm"></i></div><p id="wknote"></p><p id="wkover" style="margin-top:8px;font-weight:600"></p></div>
+<form class="log" id="spform"><label>I just spent<input id="sp-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><p>What was it for? Tap one.</p><div id="bks"></div></form></div>
+<p class="acts"><a href="#statement" class="stb">Add a bank or card statement</a></p><p class="hint" id="st-last"></p>
+<div id="pastbox"><h3>Past weeks</h3><ol class="do sm" id="past"></ol></div>
+<details><summary>Fix a mistake</summary><div id="spends"></div></details>
+<details id="wkset"><summary>Change my weekly amounts</summary><div class="stack2"><p class="hint">If you do one big grocery shop a month, divide it by four.</p>
+<div id="buckets"></div><button data-add="buckets">Add another</button>
+<p id="bkmonth"></p>
+</div></details>
+<p><button class="clr" data-clear="spends" data-t="Clear my spending">Clear my spending</button></p>
+</section>
+
+<section id="v-statement"><p class="back"><a href="#plan">‹ Back to Spend</a></p>
+<h2>Add a statement</h2>
+<div id="st-pick"><p>Once a week, download your purchases from your bank's website and add the file here. The app sorts them for you.</p>
+<div class="logform" style="margin-top:16px"><label class="w">Where is it from?<select id="st-kind"><option value="bank">Bank account</option><option value="card">Credit card</option></select></label>
+<label class="w">Pick the file<input id="st-file" type="file" multiple accept=".csv,.ofx,.qfx,.qbo,.txt,text/csv,text/plain,application/x-ofx,application/vnd.ms-excel"></label></div>
+<p id="st-err" role="alert" style="font-weight:600;margin-top:12px"></p>
+<h3 style="margin-top:28px">How to get the file</h3>
+<ol style="padding-left:22px;max-width:62ch"><li>Sign in to your bank's website. Most bank phone apps don't have this, so use your browser.</li><li>Open your account and look for Download or Export.</li><li>Pick CSV. If you see OFX or Quicken, those work too. PDF doesn't.</li><li>Pick the last week or two. If some were added before, the app skips them.</li></ol>
+<p class="hint" style="margin-top:14px">The file is read on this device and never uploaded. Only the store name, date and amount of each purchase are saved to your plan.</p></div>
+<div id="st-review" hidden><p id="st-sum"></p><div id="st-rows"></div><p class="acts" style="margin-top:20px"><button class="go" id="st-add"></button><button id="st-cancel">Cancel</button></p><p class="hint" id="st-out"></p></div>
+</section>
+
+<section id="v-tips"><p class="back"><a href="#jobs-page">‹ Back to Jobs</a></p>
+<form id="tipform" class="logform"><h2>Tips tonight</h2><label>I took home<input id="tip-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><label class="w who">Whose tips?<select id="tip-who"></select></label><label>Shift date<input id="tip-date" type="date"></label><button class="go">Add tips</button>
+<p id="lasttip"></p></form>
+<div id="tipsum" class="two"></div>
+<details><summary>Fix a mistake</summary><p class="hint">Enter only what you kept. Leave out card tips that come on your paycheque.</p><div id="tips"></div><button id="tipmore">Show every shift</button></details>
+<details><summary>My best nights</summary><div id="tipdays"></div></details>
+<details><summary>Tax on tips and second jobs</summary><div style="margin-top:12px"><div class="two"><div><h3>Tips and tax</h3><p>Tips are taxable, even cash. Any that aren't on a T4 go on line 10400 of your return. Keep the tax money in its own savings account. <a href="https://www.canada.ca/en/revenue-agency/campaigns/track-report-tips-gratuities.html">CRA on tips</a></p></div>
+<div><h3>Working two jobs</h3><p>Claim the basic personal amount on the TD1 form at only one job. On the other, tick the box for more than one employer and enter 0. If both claim it, you could owe in the spring. <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/educational-programs/starting-work.html">CRA on starting work</a></p></div></div>
+</div></details>
+<details><summary>Tip settings</summary><div class="stack2"><h3>How to use tips in your plan</h3>
+<p class="hint">Tips go up and down, so the plan counts on only part of them. Anything over that is extra for your savings, debt or goals.</p>
+<div class="four"><label>Count on this much<select id="tip-share"><option value="100">All of average</option><option value="80">80% of average</option><option value="60">60% of average</option><option value="0">None of it</option></select></label>
+<label>Set aside for tax %<input id="tip-tax" type="number" inputmode="decimal" min="0" max="60" step="any"></label></div>
+<div id="estbox"><h3>Your best guess for now</h3><p class="hint">The plan uses this until you've logged at least 5 shifts over 4 weeks. Then it switches to your real average.</p>
+<div class="four"><label>Tips on a usual shift<input id="est-night" type="number" inputmode="decimal" min="0" step="any"></label><label>Shifts a week<input id="est-shifts" type="number" inputmode="decimal" min="0" max="14" step="any"></label><label class="who">Whose tips?<select id="est-who"></select></label></div></div>
+</div></details>
+<p><button class="clr" data-clear="tips" data-t="Clear my tips">Clear my tips</button></p>
+</section>
+
+<section id="v-payday"><p class="back"><a href="#jobs-page">‹ Back to Jobs</a></p>
+<form id="payform" class="logform"><h2>I got paid</h2><label class="w">From<select id="pd-job"></select></label><label id="pd-al">My paycheque was<input id="pd-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><label id="pd-dl">Payday<input id="pd-date" type="date"></label><button class="go" id="pd-add">Add paycheque</button><p class="hint" style="color:inherit">Use the amount that landed in your bank account.</p></form>
+<div><h3 id="pd-for"></h3><div id="split"></div></div>
+<div id="soonbox"><h3 id="soonh"></h3><ol class="do" id="soon"></ol><p id="soont"></p><p id="soonm" class="hint" style="margin-top:8px"></p></div>
+<div class="upd" hidden><p></p><button data-upd="1">Update my weekly spending</button></div>
+<div id="paysum" class="two"></div>
+<details><summary>Fix a mistake</summary><div id="pays"></div></details>
+<p><button class="clr" data-clear="pays" data-t="Clear my paycheques">Clear my paycheques</button></p>
+</section>
+
+<section id="v-my-bills">
+<form id="billform" class="logform"><h2>My bills</h2><label class="w">What is it for?<input id="bl-name" type="text" maxlength="60" placeholder="Rent, phone, Netflix"></label><label class="w who">Who pays it?<select id="bl-who"></select></label><label>How much<input id="bl-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><label>How often<select id="bl-per"><option value="month">Every month</option><option value="week">Every week</option><option value="year">Once a year</option></select></label><label class="w">Next due date<input id="bl-due" type="date"></label><button class="go">Add bill</button><p class="hint" style="color:inherit">Don't add credit card or loan payments, groceries or gas. Those are counted somewhere else.</p></form>
+<div class="upd" hidden><p></p><button data-upd="1">Update my weekly spending</button></div>
+<div><div id="billsum"></div><ol class="do" id="billlist"></ol></div>
+<details><summary>Change a bill or add a due date</summary><div id="bills"></div></details>
+<p><button class="clr" data-clear="bills" data-t="Clear my bills">Clear my bills</button></p>
+</section>
+
+<section id="v-more">
+<h2>More</h2>
+<div class="lks"><a class="lk" href="#progress"><b>How am I doing?</b><span>Your savings, what you owe and your next step</span></a><a class="lk" href="#goals"><b>What I'm saving for</b><span>Your emergency money and your goals</span></a><a class="lk" href="#debt"><b>What I owe</b><span>When you'll be debt-free</span></a><a class="lk" href="#savings"><b>How much should I save?</b><span>A realistic amount, and when you'd reach each goal</span></a><a class="lk" href="#household"><b>My household</b><span>Add a person and manage money together</span></a><a class="lk" href="#words"><b>What do these words mean?</b><span>Money words in plain English</span></a></div>
+<div class="acts"><button data-go="setup">Answer the questions again</button><button id="wipe">Erase everything</button></div>
+<h3 style="margin-top:28px">Back up my plan</h3><p class="hint">Your plan is only on this device. Save a backup file every couple of weeks, and before you get a new one. It has all your numbers in it, so keep it somewhere private.</p>
+<p style="margin:12px 0"><button data-bkfile="1">Save a backup file</button></p>
+<label>Bring back a backup file<input id="bkfile" type="file" accept=".txt,.json,text/plain,application/json"></label>
+<p class="hint" id="bkwhen" style="margin-top:8px"></p>
+<details><summary>Copy and paste a backup instead</summary><p class="hint">The backup is plain text with all your numbers in it, so keep it somewhere private.</p>
+<label>Backup text<textarea id="bk" rows="4" spellcheck="false"></textarea></label>
+<p><button id="bkcopy">Copy my backup</button> <button id="bkload">Load backup from box</button></p></details>
+<p class="hint">This is a planning tool, not professional financial advice.</p>
+</section>
+
+<section id="v-progress"><p class="back"><a href="#more">‹ Back to More</a></p>
+<h2>How am I doing?</h2>
+<p id="progtext"></p>
+<svg id="chart" role="img" aria-label="What you owe and what you've saved, by month"></svg>
+<h3>The steps</h3><ol id="route"></ol>
+<details><summary>Where my money goes each month</summary><p id="ruletext" style="margin-bottom:16px"></p>
+<div class="month"><div><h3 id="lefth">Left each month</h3><div class="mid" id="left"></div><p id="leftnote"></p></div><div id="bars"></div></div>
+</details>
+</section>
+
+<section id="v-goals"><p class="back"><a href="#more">‹ Back to More</a></p>
+<h2>Savings goals</h2>
+<h3>Emergency money</h3>
+<div class="pay"><label>Saved so far<input id="cu-saved" type="number" inputmode="decimal" min="0" step="any"></label><label>Adding each month<input id="cu-monthly" type="number" inputmode="decimal" min="0" step="any"></label></div>
+<div id="cuout"></div>
+<h3>Things you're saving for</h3>
+<div id="goals"></div><button data-add="goals">Add a goal</button>
+<p class="hint">Dates don't count any interest you earn, so you may get there a little sooner.</p>
+<h3>Costs that don't come every month</h3>
+<p class="hint">Car repairs, tires, gifts, the dentist or the vet. Setting a bit aside each month keeps them off your credit card. Leave out anything already in your bills.</p>
+<div id="irr"></div><button data-add="irr">Add a cost</button>
+<p id="irrout"></p>
+<div class="pay"><label>Set aside for these so far<input id="pot" type="number" inputmode="decimal" min="0" step="any"></label></div>
+<p><button class="clr" data-clear="goals" data-t="Clear my savings and goals">Clear my savings and goals</button></p>
+</section>
+
+<section id="v-debt"><p class="back"><a href="#more">‹ Back to More</a></p>
+<h2>Paying off debt</h2>
+<div id="debts"></div><button data-add="debts">Add a debt</button>
+<div class="pay"><label>Extra you can pay each month<input id="extra" type="number" inputmode="decimal" min="0" step="any"></label></div>
+<div id="debtout"></div>
+<p class="hint">This assumes fixed rates, steady payments and no new borrowing. As each debt is cleared, its payment rolls onto the next one.</p>
+<p><button class="clr" data-clear="debts" data-t="Clear what I owe">Clear what I owe</button></p>
+</section>
+
+<section id="v-household"><p class="back"><a href="#more">‹ Back to More</a></p>
+<h2>My household</h2>
+<p class="hint">Add the people you share money with. Then you can mark whose job, tips and bills are whose, and see it all in one summary.</p>
+<div id="people"></div>
+<button data-person="1">Add a person</button>
+<h3 style="margin-top:32px">How many people live in your home?</h3>
+<p class="hint">Count everyone you buy groceries for, including yourself.</p>
+<div class="heads"><label>Adults<input id="hs-a" data-size="a" type="number" inputmode="numeric" min="0" max="20" step="1"></label><label>Teens 13-17<input id="hs-t" data-size="t" type="number" inputmode="numeric" min="0" max="20" step="1"></label><label>Kids under 13<input id="hs-k" data-size="k" type="number" inputmode="numeric" min="0" max="20" step="1"></label></div>
+<p id="hs-out" style="margin:14px 0"></p>
+<button id="hs-use"></button>
+<p class="hint" style="margin-top:14px">Grocery costs come from 2026 health unit surveys in Toronto and Windsor-Essex, adjusted for the size of your home. They cover basic healthy food, not takeout, diapers or cleaning supplies.</p>
+<div hidden><div id="hm-off"><button id="hm-make"></button><form id="hm-form"><input id="hm-code"></form></div><div id="hm-on"><p id="hm-show"></p><button id="hm-copy"></button><button id="hm-leave"></button></div></div>
+</section>
+
+<section id="v-words"><p class="back"><a href="#more">‹ Back to More</a></p>
+<h2>Money words in plain English</h2>
+<div class="two">
+<div><h3>Needs</h3><p>Things you have to pay for, like rent, groceries, gas and your phone.</p></div>
+<div><h3>Wants</h3><p>Things that are nice to have, like eating out, clothes and streaming.</p></div>
+<div><h3>Emergency money</h3><p>Savings you don't touch unless something goes wrong, like a car repair or lost shifts. It keeps you from using a credit card.</p></div>
+<div><h3>Interest</h3><p>What a bank charges you for borrowing. On $1,000 at 20%, that's about $200 a year.</p></div>
+<div><h3>Minimum payment</h3><p>The least you can pay on a credit card without a penalty. If you only pay this, it can take many years to clear.</p></div>
+<div><h3>The 50/30/20 rule</h3><p>A simple way to split your take-home pay: 50% for needs, 30% for wants and 20% for savings. Minimum debt payments count as needs. Paying extra on debt counts as savings.</p></div>
+<div><h3>TFSA</h3><p>Money grows tax-free and you can take it out any time. The 2026 limit is $7,000, plus unused room from past years. Check your room in CRA My Account first. <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account.html">CRA on the TFSA</a></p></div>
+<div><h3>FHSA</h3><p>For eligible first-time home buyers. Put in up to $8,000 a year and $40,000 in total. It lowers your taxable income, and qualifying withdrawals for a home are tax-free. <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account.html">CRA on the FHSA</a></p></div></div>
+</section>
+
+<section id="v-setup"><form class="card" id="setup"><p id="su-n" class="hint" style="color:inherit"></p><h2 id="su-h"></h2><p id="su-p" style="max-width:58ch"></p><div id="su-b"></div><div class="acts"><button type="button" id="su-back">Back</button><button class="go" id="su-next">Next</button></div></form></section>
+
+<section id="v-savings"><p class="back"><a href="#more">‹ Back to More</a></p>
+<div class="top"><div><h2>What you can realistically put away</h2><div class="big" id="sv-amt"></div><p id="sv-note"></p></div><div id="sv-split"></div></div>
+<p id="sv-now"></p>
+<p><button class="go" id="sv-use">Use these amounts in my plan</button></p>
+<p class="hint">The split changes as you reach each step, so check back once a month when you update your balances, then tap the button again.</p>
+<h3>When you'd get there</h3>
+<div id="sv-when"></div>
+<details><summary>What if I spent a little less?</summary><div class="stack2">
+<div class="pay"><label>Trim my fun spending by<select id="sv-trim"><option value="0">Nothing</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="50">50%</option></select></label></div>
+<p id="sv-trimnote"></p>
+</div></details>
+<details><summary>How this was worked out</summary><div class="stack2">
+<div id="sv-how"></div>
+<ul class="list"><li>First, save one month of needs. Most of the money goes there, with some for high-interest debt and your goals.</li><li>Next, clear any debt over 8% interest. Most of the money moves to that.</li><li>Then split it between three months of emergency money and your goals.</li><li>After that, it goes to your goals, soonest date first.</li><li>If you used the setup, the amount is held to the savings share of your rule, so it stays doable.</li><li>As each debt is paid off, its payment is freed up for the next step.</li></ul>
+<p class="hint">These are rules of thumb, and the dates assume your income and costs stay about the same. Interest earned on savings isn't counted.</p>
+</div></details>
+</section>
+</main>
+<div id="toast" role="status"><span></span><button>Undo</button></div>
+<script>
+{
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const $=i=>document.getElementById(i),KEY='money-plan-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>Math.min(1e9,Math.max(0,parseFloat(v)||0));
+const $$=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-CA');
+const uid=()=>Math.random().toString(36).slice(2,10);
+const T={
+ people:{name:''},
+ jobs:{name:'',amt:'',freq:'biweekly',since:'',who:'',km:'',days:''},
+ pays:{date:'',amt:'',job:''},
+ tips:{date:'',amt:'',who:''},
+ bills:{name:'',amt:'',per:'month',kind:'need',due:'',who:''},
+ goals:{name:'',target:'',saved:'',monthly:'',by:''},
+ debts:{name:'',bal:'',rate:'',min:'',due:'',who:''},
+ irr:{name:'',cost:'',every:'12'},
+ spends:{date:'',amt:'',name:'',b:''},
+ shops:{name:'',b:''},
+ buckets:{name:'',amt:'',kind:'want'},
+ hist:{m:'',d:'',s:''}};
+// Ontario starting points, by the week.
+// Groceries: Ontario Nutritious Food Basket for a family of four, 2026: $1,242 a month in Toronto and $1,277 in Windsor-Essex, so about $290 a week.
+// It is shared out by age, then adjusted for home size the way Ontario health units do it (1 person +20%, 2 +10%, 3 +5%, 5 or more -5%).
+// Gas: Statistics Canada, Ontario, 2023: $2,180 a year for each household, so about $40 a week. Used for each car.
+const ON={a:80,t:75,k:55,gas:40};
+// Gas from a commute: there and back, plus 50 km a week of other driving for each car, at 9 litres per 100 km and $1.55 a litre (Ontario, November 2026).
+const commute=(jobs,cars)=>{const km=jobs.reduce((t,j)=>t+(num(j.km)?num(j.km)*2*(String(j.days??'')===''?5:Math.min(7,num(j.days))):0),0);return km?Math.max(5,Math.round((km+50*cars)*.09*1.55/5)*5):0};
+const gasOf=w=>{const cars=+w.cars||1;return w.gasm==='none'?0:w.gasm==='own'&&String(w.gasw??'')!==''?num(w.gasw):w.gasm==='drive'&&commute(w.jobs,cars)||ON.gas*cars};
+const cnt=(v,d)=>v===undefined||v===''||isNaN(+v)?d:Math.min(20,Math.max(0,Math.round(+v)));
+const heads=z=>z.a+z.t+z.k,grocery=z=>{const n=heads(z);return Math.round((z.a*ON.a+z.t*ON.t+z.k*ON.k)*(n<=1?1.2:n===2?1.1:n===3?1.05:n===4?1:.95)/5)*5};
+const homeText=z=>[[z.a,'adult','adults'],[z.t,'teen','teens'],[z.k,'child','children']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n===1?a:b}`).join(', ').replace(/, ([^,]*)$/,' and $1')||'nobody yet';
+const norm=o=>{o=o&&typeof o==='object'?o:{};const s={v:1,epoch:3,rev:o.rev|0,stamp:String(o.stamp||''),extra:o.extra??'',up:String(o.up??'').slice(0,10),rule:!o.rule?.p?{p:'',s:0,c:1}:o.rule.c?{p:RULES.includes(o.rule.p)?o.rule.p:'50/30/20',s:Math.min(100,num(o.rule.s)),c:1}:{p:'50/30/20',s:20,c:1},setup:{food:['all','some','none'].includes(o.setup?.food)?o.setup.food:'all',drive:o.setup?.drive==='no'?'no':'yes',cars:['0','1','2','3'].includes(o.setup?.cars)?o.setup.cars:o.setup?.drive==='no'?'0':'1',home:o.setup?.home==='kids'?'kids':'',gro:o.setup?.gro??'',gasw:o.setup?.gasw??'',gasm:['own','drive','avg','none'].includes(o.setup?.gasm)?o.setup.gasm:o.setup?.drive==='no'?'none':'own',size:{a:cnt(o.setup?.size?.a,Math.max(1,Array.isArray(o.people)?o.people.length:1)),t:cnt(o.setup?.size?.t,0),k:cnt(o.setup?.size?.k,0)},rule:o.rule?.c&&RULES.includes(o.setup?.rule)?o.setup.rule:'50/30/20',old:!!(o.setup?.old||o.rule?.p&&!o.rule.c),inc:num(o.setup?.inc),bills:num(o.setup?.bills)},trim:['10','20','30','50'].includes(String(o.trim))?String(o.trim):'0',pot:o.pot??'',tip:{share:['100','80','60','0'].includes(String(o.tip?.share))?String(o.tip.share):'80',tax:o.tip?.tax??'25',night:o.tip?.night??'',shifts:o.tip?.shifts??'',who:String(o.tip?.who??'')},cushion:{saved:o.cushion?.saved??'',monthly:o.cushion?.monthly??''}};
+ for(const k in T)s[k]=(Array.isArray(o[k])?o[k]:[]).slice(0,k==='tips'||k==='spends'||k==='pays'?MAXT:k==='hist'?240:k==='shops'?400:100).map(r=>{const n={id:typeof r?.id==="string"&&/^\w+$/.test(r.id)?r.id:uid()};for(const f in T[k])n[f]=typeof T[k][f]==='boolean'?!!r?.[f]:String(r?.[f]??T[k][f]).slice(0,80);return n});
+ if(!Array.isArray(o.jobs))s.jobs=num(o.pay?.amt)?[{id:'job1',...T.jobs,name:'Main job',amt:String(o.pay.amt),freq:FQ[o.pay?.freq]?o.pay.freq:'biweekly'}]:[];
+ if(!Array.isArray(o.buckets)){const B=[['Eating out','want',/^(eating|restaurant|takeout|coffee)/i],['Entertainment','want',/^(entertain|fun$)/i],['Shopping','want',/^(shopping|clothes)/i],['Groceries','need',/^(grocer|food$)/i],['Gas','need',/^(gas|fuel)$/i]].map(([name,kind,re],i)=>({id:'bucket'+i,name,kind,re,v:0}));
+  s.bills=s.bills.filter(b=>{let t=B.find(x=>x.re?.test(b.name.trim())&&(b.kind==='want'||x.kind==='need'));if(!t&&b.kind!=='want')return true;if(!t)B.push(t={id:b.id,name:b.name,kind:'want',v:0});t.v+=num(b.amt)*(PER[b.per]||1)*12/52;return false});
+  s.buckets=B.map(({id,name,kind,v})=>({id,name,kind,amt:v?String(Math.round(v*100)/100):''}))}
+ for(const b of s.bills)if(b.kind==='want')b.kind='fixed';
+ for(const j of s.jobs)if(!FQ[j.freq])j.freq='biweekly';return s};
+const MAXT=1000,iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const shiftDay=()=>{const d=new Date();if(d.getHours()<5)d.setDate(d.getDate()-1);return iso(d)};
+const day=t=>/^\d{4}-\d\d-\d\d$/.test(t)?Math.round(Date.UTC(+t.slice(0,4),t.slice(5,7)-1,+t.slice(8))/864e5):NaN;
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const monthAgo=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-n);return iso(d).slice(0,7)};
+const RULES=['50/30/20','60/20/20','40/20/40'];
+const FQ={weekly:52/12,biweekly:26/12,semi:2,monthly:1},PER={month:1,week:52/12,year:1/12};
+const EX=()=>norm({rule:{p:'50/30/20',s:20,c:1},jobs:[{id:'exa',name:'Dental office',amt:1450,freq:'biweekly'},{id:'exb',name:'Restaurant',amt:310,freq:'biweekly'}],pays:[['exa',1450,2],['exb',335,6],['exa',1450,16],['exb',285,20],['exa',1450,30],['exb',310,34]].map(([job,amt,n])=>({job,amt,date:ago(n)})),tip:{share:'80',tax:25},tips:[95,140,165,80,120,150,70,135,180,90,110,155,85,145,160,75,130,170].map((amt,i)=>({date:ago(2+Math.floor(i/3)*7+[0,1,3][i%3]),amt})),cushion:{saved:1400,monthly:200},extra:100,
+ bills:[['Rent',1150],['Car insurance',165],['Phone',55],['Streaming',32,'fixed']].map(([name,amt,kind='need'])=>({name,amt,kind,due:{Rent:monthAgo(0)+'-01',Phone:ago(-4),Streaming:ago(-9)}[name]||''})),
+ goals:[{name:'Trip',target:2400,saved:600,monthly:150,by:ago(-240)},{name:'Newer car',target:9000,saved:0,monthly:0,by:ago(-900)}],
+ debts:[{name:'Credit card',bal:2100,rate:20.99,min:75,due:ago(-6)},{name:'Student loan',bal:7800,rate:5.5,min:140}],
+ irr:[{name:'Tires and car repairs',cost:900,every:12},{name:'Gifts',cost:480,every:12}],pot:240,
+ buckets:[['ea','Eating out',45],['en','Entertainment',25],['sh','Shopping',25],['gr','Groceries',90,'need'],['ga','Gas',35,'need']].map(([id,name,amt,kind='want'])=>({id,name,amt,kind})),
+ spends:[['ea',31],['en',18],['gr',64]].map(([b,amt])=>({date:shiftDay(),amt,b})),
+ hist:[[5,12600,300],[4,12150,650],[3,11600,1000],[2,11050,1450],[1,10450,1850],[0,9900,2240]].map(([n,d,s])=>({m:monthAgo(n),d,s}))});
+// Plans saved before epoch 3 were cleared at the owner's request.
+const fresh=o=>norm(o?.epoch===3?o:{});
+const hasData=s=>!!(s.jobs.some(j=>num(j.amt))||s.people.length||s.tips.length||s.pays.length||s.buckets.some(b=>num(b.amt))||num(s.tip.night)||num(s.cushion.saved)||s.bills.length||s.goals.length||s.debts.length||s.irr.length||s.spends.length);
+
+let S=norm({}),mine=null,example=false,dirty=false,owner='',doc=null,seen=false,busy=false,timer=0,held=null,noAcc=false,home=null,base=null,DB=null,stop=null,stale2=false;
+try{const l=JSON.parse(localStorage.getItem(KEY));if(l){S=fresh(l.S);dirty=!!l.dirty&&l.S?.epoch===3;owner=l.owner||'';if(l.home){home={code:l.home,made:!!l.made};base=l.base?norm(l.base):null}}}catch{}
+const say=t=>$('status').textContent=t;
+let localOk=true;
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,dirty,owner,...(home?{home:home.code,made:home.made,base}:{})}));localOk=true}catch{localOk=false}};
+const localSay=()=>say(home&&localOk?'Saved here. It will be shared when you\'re back online':localOk?'Saved on this device':'Not saving here. Use the backup at the bottom');
+function mark(){const d=sum(S.debts,x=>num(x.bal)),v=num(S.cushion.saved)+num(S.pot)+sum(S.goals,x=>num(x.saved)),m=monthAgo(0);let h=S.hist.find(x=>x.m===m);if(!h){if(!d&&!v)return;h={id:uid(),m};S.hist.push(h)}h.d=String(d);h.s=String(v)}
+function changed(){mark();drawChart();if(example)return;dirty=true;local();drawHome();if(doc&&seen){say('Saving');clearTimeout(timer);timer=setTimeout(push,800)}else localSay()}
+async function push(){if(home)return pushHome();if(!doc||!seen||busy||example||!dirty)return;busy=true;const stamp=uid(),out=JSON.parse(JSON.stringify(S));out.rev=S.rev+1;out.stamp=stamp;S.stamp=stamp;const before=JSON.stringify({...S,rev:0});
+ try{await doc.set(out);S.rev=Math.max(S.rev,out.rev);dirty=JSON.stringify({...S,rev:0})!==before;local();noAcc=false;say('Saved to your account')}
+ catch{localSay();busy=false;if(navigator.onLine){noAcc=true;drawHome()}return}
+ busy=false;if(dirty)push()}
+function adopt(r){const old=S,had=dirty&&hasData(old);S=r;dirty=false;local();draw();say('Saved to your account');
+ if(had)toast('Loaded the newer copy from your account',()=>{old.rev=S.rev;S=old;draw();changed()})}
+function remote(snap){if(snap.metadata?.fromCache)return;const first=!seen;seen=true;
+ if(!snap.exists||snap.data().epoch!==3){if(first&&hasData(mine||S)){dirty=true;push()}else say('Saves to your account');return}
+ const r=norm(snap.data());if(r.stamp===S.stamp||r.rev<S.rev){if(first&&dirty)push();else if(!dirty)say('Saved to your account');return}
+ if(r.rev===S.rev&&dirty){push();return}
+ if(example){mine=r;return}
+ if(/INPUT|SELECT/.test(document.activeElement?.tagName)&&!first){held=r;return}
+ adopt(r)}
+// ---- One plan on two phones ----
+// The shared plan sits where anyone who can open the app could fetch it, so it is locked (AES-GCM) with a key made from the private code.
+// Both phones may change it, so changes are merged item by item against the last copy both had, and a short lock makes them take turns saving.
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v),bare=o=>canon({...o,rev:0,stamp:''}),same=(a,b)=>canon(a??null)===canon(b??null);
+function merge3(b,m,t){if(same(m,b))return t;if(same(t,b)||same(m,t))return m;
+ if(Array.isArray(m)&&Array.isArray(t)){const f=l=>new Map((Array.isArray(l)?l:[]).map(x=>[x.id,x])),B=f(b),M=f(m),T3=f(t),out=[];
+  for(const id of new Set([...T3.keys(),...M.keys()])){const x=B.get(id),y=M.get(id),z=T3.get(id);if(y&&z)out.push(merge3(x||{},y,z));else{const k=y||z;if(!x||!same(k,x))out.push(k)}}return out}
+ if(m&&t&&typeof m==='object'&&typeof t==='object'){const o={};for(const k of new Set([...Object.keys(t),...Object.keys(m)])){const v=merge3(b?.[k],m[k],t[k]);if(v!==undefined)o[k]=v}return o}
+ return m}
+function blend(b,m,t){const o=merge3({...(b||norm({})),rev:0,stamp:''},{...m,rev:0,stamp:''},{...t,rev:0,stamp:''}),seenM=new Set();o.hist=(o.hist||[]).filter(x=>!seenM.has(x.m)&&seenM.add(x.m));const n=norm(o);n.rev=t.rev;n.stamp=t.stamp;return n}
+const ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',newCode=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>ALPHA[x%32]).join('').replace(/(.{4})(?=.)/g,'$1-'),cleanCode=t=>{const c=String(t).toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===16?c.replace(/(.{4})(?=.)/g,'$1-'):''};
+async function unlock(code){const te=new TextEncoder(),k=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits']),bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('money-plan-household-v1'),iterations:200000},k,384));
+ return{id:[...bits.slice(32)].map(x=>x.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt'])}}
+const b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function seal(key,o){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)));return{v:1,iv:b64(iv),ct:b64(new Uint8Array(ct))}}
+async function unseal(key,d){return norm(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(d.iv)},key,un64(d.ct)))))}
+const typing=()=>/INPUT|SELECT/.test(document.activeElement?.tagName),HS='Saved to your shared plan',wait=ms=>new Promise(f=>setTimeout(f,ms));
+const later=ms=>{clearTimeout(timer);timer=setTimeout(push,ms)};
+async function pushHome(){if(!doc||!seen||busy||example||!dirty)return;busy=true;const h=home;let gap=0;
+ try{const lock=await DB.doc('homes/'+h.id+'-lock').acquire({holder:tab,ttlMs:2500});if(!lock.acquired)gap=700+Math.random()*900;
+  else{const snap=await doc.get();if(snap.metadata?.fromCache)throw 0;const theirs=snap.exists&&snap.data().ct?await unseal(h.key,snap.data()):null;if(home!==h){busy=false;return}
+   const start=norm(JSON.parse(JSON.stringify(S))),out=theirs&&theirs.stamp!==base?.stamp?blend(base,start,theirs):norm(JSON.parse(JSON.stringify(start)));out.rev=Math.max(S.rev,theirs?.rev||0)+1;out.stamp=uid();
+   await doc.set(await seal(h.key,out));if(home!==h){busy=false;return}
+   const now=bare(S)===bare(start)?out:blend(start,S,out);stale2=stale2||bare(now)!==bare(S);base=norm(JSON.parse(JSON.stringify(out)));S=norm(JSON.parse(JSON.stringify(now)));S.rev=out.rev;S.stamp=out.stamp;dirty=bare(S)!==bare(base);local();say(HS);if(dirty)gap=800}}
+ catch{localSay();gap=15000}
+ busy=false;settle();if(gap)later(gap)}
+let inbox=Promise.resolve();
+function remoteHome(snap){if(snap.metadata?.fromCache||snap.metadata?.hasPendingWrites)return;const h=home;inbox=inbox.then(async()=>{if(home!==h)return;const d=snap.exists?snap.data():null;
+ if(!d?.ct){seen=true;if(hasData(mine||S)){dirty=true;push()}else say(HS);return}
+ let q;try{q=await unseal(h.key,d)}catch{say('This shared plan could not be opened');return}
+ if(home!==h)return;seen=true;held=q;settle();if(dirty&&!busy)push()}).catch(()=>{})}
+// Bring in the other phone's changes once nobody is in the middle of typing.
+function settle(){if(!home||example||busy)return;if(typing()||(W&&location.hash==='#setup'))return;const q=held;held=null;
+ if(q&&q.stamp!==base?.stamp&&q.rev>=(base?.rev||0)){const m=dirty?blend(base,S,q):q;if(bare(m)!==bare(S))stale2=true;base=norm(JSON.parse(JSON.stringify(q)));S=norm(JSON.parse(JSON.stringify(m)));S.rev=q.rev;S.stamp=q.stamp;dirty=bare(S)!==bare(base);local()}
+ if(stale2){stale2=false;draw()}if(!dirty&&seen)say(HS)}
+const tab=uid()+uid();
+function watch(){stop?.();stop=null;seen=false;held=null;clearTimeout(timer);if(!DB)return;const h=home;doc=DB.doc(h?'homes/'+h.id:'data/users/'+owner+'/plan');stop=doc.onSnapshot(x=>{if(home===h)(h?remoteHome:remote)(x)},()=>{if(home===h){doc=null;localSay();if(navigator.onLine){noAcc=true;drawHome()}}})}
+const ptr=()=>DB.doc('data/users/'+owner+'/home');
+function drawHome(){$('hm-off').hidden=!!home;$('hm-on').hidden=!home;$('hm-show').textContent=home?home.code:''}
+const cantShare=()=>example?'Tap Use my own numbers first':!DB?'Sharing is not part of this version':!globalThis.crypto?.subtle?'This browser can\'t share a plan. Try another one':'';
+const NOEDIT='That didn\'t work. Check your internet, and that you have Editor access to this app';
+async function flush(){for(let i=0;i<20&&(busy||dirty&&doc&&seen);i++){if(!busy)await push();if(busy||dirty)await wait(150)}}
+async function shareHome(){const no=cantShare();if(no){toast(no);return}const code=newCode(),b=$('hm-make');b.disabled=true;
+ try{await flush();const k=await unlock(code),out=norm(JSON.parse(JSON.stringify(S)));out.rev=S.rev+1;out.stamp=uid();await DB.doc('homes/'+k.id).set(await seal(k.key,out));await ptr().set({code,made:true});
+  home={code,made:true,...k};base=out;S=norm(JSON.parse(JSON.stringify(out)));dirty=false;local();watch();draw();toast('Your plan is shared. Send them the code')}
+ catch{toast(NOEDIT)}b.disabled=false}
+async function joinHome(){const no=cantShare(),code=cleanCode($('hm-code').value);if(no){toast(no);return}if(!code){toast('The code has 16 letters and numbers. Check it and try again');$('hm-code').focus();return}
+ try{const k=await unlock(code),snap=await DB.doc('homes/'+k.id).get();if(!snap.exists||!snap.data().ct){toast('No plan was found for that code. Check it and try again');return}
+  const q=await unseal(k.key,snap.data());await flush();await ptr().set({code,made:false});document.activeElement?.blur?.();
+  home={code,made:false,...k};base=norm(JSON.parse(JSON.stringify(q)));S=q;dirty=false;W=null;$('hm-code').value='';local();watch();draw();location.hash='summary';toast('You\'re now on the shared plan')}
+ catch{toast(NOEDIT)}}
+async function leaveHome(){if(!DB||!doc){toast('Connect to the internet first');return}
+ try{await flush();if(dirty){toast('Your last change is still saving. Try again in a moment');return}const made=home.made,old=made?await DB.doc('data/users/'+owner+'/plan').get():null;await ptr().delete();
+  home=null;base=null;W=null;if(made){S=norm(JSON.parse(JSON.stringify(S)));S.rev=(old.exists?old.data().rev|0:0)+1;S.stamp='';dirty=true}else{S=norm({});dirty=false}
+  local();watch();draw();toast(made?'You kept a copy. Your changes are no longer shared':'You left the shared plan. Your own plan is back')}
+ catch{toast(NOEDIT)}}
+addEventListener('focusout',()=>setTimeout(()=>{if(home){settle();return}if(held&&!typing()){const h=held;held=null;if(!example)adopt(h)}},0));
+addEventListener('hashchange',()=>setTimeout(settle,0));
+async function connect(){try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user&&await user.id();if(!id){noAcc=true;draw();return}noAcc=false;
+ if(owner&&owner!==id){if(example)mine=norm({});else S=norm({});dirty=false;home=null;base=null;draw()}
+ owner=id;DB=db;let at=null;try{at=await ptr().get()}catch{}
+ const code=at?.exists?at.data().code:at&&!at.metadata?.fromCache?'':home?.code;
+ if(code&&crypto.subtle){const k=await unlock(code),was=home?.code===code;if(!was){S=norm({});dirty=false;base=null}home={code,made:at?.exists?!!at.data().made:!!home?.made,...k};local()}
+ else if(home){home=null;base=null;S=norm({});dirty=false;local()}
+ watch();draw()}catch{}}
+
+let undo=null,tt=0;
+function toast(t,u){const e=$('toast');e.firstElementChild.textContent=t;e.lastElementChild.hidden=!u;undo=u;e.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',7000)}
+$('toast').lastElementChild.onclick=()=>{$('toast').style.display='none';undo?.()};
+
+const F=(k,r,f,l,num=1)=>`<label>${l}<input id="${k}-${r.id}-${f}" data-k="${k}" data-i="${r.id}" data-f="${f}" value="${esc(r[f])}" ${num===2?'type="date"':num?'type="number" inputmode="decimal" min="0" step="any"':'type="text" maxlength="80"'}></label>`;
+const Q=(k,r,f,l,o,c='')=>`<label class="${c}">${l}<select id="${k}-${r.id}-${f}" data-k="${k}" data-i="${r.id}" data-f="${f}">${o.map(([v,t])=>`<option value="${v}"${r[f]===v?' selected':''}>${t}</option>`).join('')}</select></label>`;
+const X=(k,r)=>`<button class="x" data-del="${k}" data-i="${r.id}" aria-label="Remove ${esc(r.name||'this row')}">Remove</button>`;
+const R={
+ jobs:r=>F('jobs',r,'name','Job',0)+F('jobs',r,'amt','Usual paycheque')+Q('jobs',r,'freq','Paid',[['weekly','Every week'],['biweekly','Every 2 weeks'],['semi','Twice a month'],['monthly','Once a month']])+Q('jobs',r,'who','Whose job',whoOpts(0),'who')+X('jobs',r),
+ people:r=>F('people',r,'name','Name',0)+X('people',r),
+ tips:r=>F('tips',r,'date','Shift',2)+F('tips',r,'amt','Tips')+Q('tips',r,'who','Whose',whoOpts(0),'who')+X('tips',r),
+ bills:r=>F('bills',r,'name','What for',0)+F('bills',r,'amt','Amount')+Q('bills',r,'per','Every',[['month','Month'],['week','Week'],['year','Year']])+Q('bills',r,'kind','Need or want',[['need','Need'],['fixed','Want']])+F('bills',r,'due','Next due date',2)+Q('bills',r,'who','Who pays',whoOpts(1),'who')+X('bills',r),
+ goals:r=>F('goals',r,'name','Goal',0)+F('goals',r,'target','Target')+F('goals',r,'saved','Saved')+F('goals',r,'monthly','Each month')+F('goals',r,'by','Want it by (optional)',2)+X('goals',r)+`<div class="out" id="o-${r.id}"></div>`,
+ debts:r=>F('debts',r,'name','Debt',0)+F('debts',r,'bal','Balance')+F('debts',r,'rate','Interest %')+F('debts',r,'min','Monthly payment')+F('debts',r,'due','Next due date',2)+Q('debts',r,'who','Whose',whoOpts(1),'who')+X('debts',r),
+ irr:r=>F('irr',r,'name','What for',0)+F('irr',r,'cost','Cost')+Q('irr',r,'every','How often',[['3','Every 3 months'],['6','Twice a year'],['12','Once a year'],['24','Every 2 years'],['48','Every 4 years']])+X('irr',r),
+ pays:r=>Q('pays',r,'job','From',S.jobs.map(j=>[j.id,esc(j.name||'Unnamed job')]).concat(S.jobs.some(j=>j.id===r.job)?[]:[[r.job,'Other']]))+F('pays',r,'amt','Paycheque')+F('pays',r,'date','Payday',2)+X('pays',r),
+ spends:r=>Q('spends',r,'b',r.name?esc(r.name):'For',S.buckets.map(b=>[b.id,esc(b.name||'Unnamed')]).concat(S.buckets.some(b=>b.id===r.b)?[]:[[r.b,'Other']]))+F('spends',r,'amt','Amount')+F('spends',r,'date','Date',2)+X('spends',r),
+ buckets:r=>F('buckets',r,'name','What for',0)+F('buckets',r,'amt','Each week')+Q('buckets',r,'kind','Need or want',[['need','Need'],['want','Want']])+X('buckets',r)};
+let wasTips=false,pdSet=false,pdDate=false;const pdAmt=()=>{const v=$('pd-job').value,t=tipCalc(),n=day(shiftDay());$('pd-amt').value=v==='tips'?Math.round(sum(t.L.filter(x=>day(x.date)>n-7),x=>num(x.amt))*(1-t.tax))||'':''};
+let all=false,dateSet=false;
+const CL={spends:{has:()=>S.spends.length,do:()=>{S.spends=[]}},tips:{has:()=>S.tips.length,do:()=>{S.tips=[]}},pays:{has:()=>S.pays.length,do:()=>{S.pays=[]}},bills:{has:()=>S.bills.length,do:()=>{S.bills=[]}},
+ debts:{has:()=>S.debts.length,do:()=>{S.debts=[];S.extra=''}},goals:{has:()=>S.goals.length||num(S.cushion.saved)||num(S.pot),do:()=>{S.goals=[];S.cushion={saved:'',monthly:''};S.pot=''}}};
+let asked=null,askT=0;const unask=()=>{clearTimeout(askT);if(asked){asked.textContent=asked.dataset.t;asked.classList.remove('sure')}asked=null};
+function clearOne(b){if(asked!==b){unask();asked=b;b.textContent='Tap again to clear';b.classList.add('sure');askT=setTimeout(unask,5000);return}
+ unask();const old=JSON.stringify(S);CL[b.dataset.clear].do();draw();changed();toast('Cleared',()=>{const o=norm(JSON.parse(old));o.rev=S.rev;S=o;draw();changed()})}
+const groc=()=>S.buckets.find(x=>/grocer/i.test(x.name));
+const NONE={people:'It\'s just you right now.',pays:'No paycheques added yet.',jobs:'No jobs yet.',tips:'No shifts yet. Add your first one at the top after your next shift.',bills:'No bills yet. Start with rent, phone and insurance.',buckets:'Nothing here yet. Eating out and groceries are good ones to start with.',goals:'No goals yet. Pick one thing worth saving for.',debts:'No debts listed. If that\'s right, nice work.',irr:'Nothing here yet. Car repairs are a good one to start with.',spends:'Nothing logged this week.'};
+const weekStart=()=>{const n=day(shiftDay());return n-(n+3)%7},thisWeek=x=>{const d=day(x.date),w=weekStart();return d>=w&&d<w+7};
+function draw(){drawHome();queueMicrotask(drawSolo);
+ for(const k in R)$(k).innerHTML=(k==='tips'?[...S.tips].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,all?MAXT:10):k==='pays'?[...S.pays].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20):k==='spends'?S.spends.filter(thisWeek).reverse():S[k]).map(r=>`<div class="row r-${k}">${R[k](r)}</div>`).join('')||`<p class="hint">${NONE[k]}</p>`;
+ document.body.classList.toggle('hh',hh());for(const[id,sh]of[['jb-who',0],['tip-who',0],['est-who',0],['bl-who',1]]){const e=$(id),v=id==='est-who'?S.tip.who:e.value;e.innerHTML=whoOpts(sh).map(([a,b])=>`<option value="${a}">${b}</option>`).join('');e.value=v;if(e.selectedIndex<0)e.selectedIndex=0}
+ for(const k of['a','t','k'])if(document.activeElement!==$('hs-'+k))$('hs-'+k).value=S.setup.size[k];$('tip-share').value=S.tip.share;$('tip-tax').value=S.tip.tax;$('est-night').value=S.tip.night;$('est-shifts').value=S.tip.shifts;if(!dateSet)$('tip-date').value=shiftDay();$('tip-date').max=iso(new Date());$('tipmore').hidden=all||S.tips.length<=10;$('cu-saved').value=S.cushion.saved;$('cu-monthly').value=S.cushion.monthly;$('extra').value=S.extra;$('pot').value=S.pot;$('sv-trim').value=S.trim;
+ const was=$('pd-job').options.length>1?$('pd-job').value:'';$('pd-job').innerHTML=S.jobs.map(j=>`<option value="${j.id}">${esc((j.name||'Unnamed job')+(hh()?` (${whoTag(j.who)})`:''))}</option>`).join('')+'<option value="tips">My tips from the last 7 days</option>';if([...$('pd-job').options].some(o=>o.value===was))$('pd-job').value=was;if(!pdSet)pdAmt();if(!pdDate)$('pd-date').value=iso(new Date());$('pd-date').max=iso(new Date());calc()}
+
+function payoff(list,extra,cmp){const d=list.map(x=>({b:num(x.bal),r:num(x.rate)/1200,m:num(x.min)})).filter(x=>x.b>0).sort(cmp),pool=d.reduce((a,x)=>a+x.m,0)+extra;let n=0,int=0;
+ while(d.some(x=>x.b>.005)){if(++n>600)return null;let p=pool;for(const x of d){const i=x.b*x.r;int+=i;x.b+=i}
+  for(const x of d){const q=Math.min(x.m,x.b);x.b-=q;p-=q}for(const x of d){const q=Math.min(p,x.b);x.b-=q;p-=q}}return{n,int}}
+// Month-by-month plan. room = money left after needs, wants and minimum debt payments.
+const ROOM=.9,monthsTo=t=>{const d=new Date();return(+t.slice(0,4)-d.getFullYear())*12+ +t.slice(5,7)-1-d.getMonth()};
+function realistic(room,need,add=0,cap=Infinity){
+ const debts=S.debts.map(d=>({b:num(d.bal),r:num(d.rate),m:num(d.min)})).filter(d=>d.b>0).sort((a,b)=>b.r-a.r),mins=sum(debts,d=>d.m);
+ const goals=S.goals.map(g=>({g,left:Math.max(0,num(g.target)-num(g.saved)),n:isNaN(day(g.by))?null:monthsTo(g.by),done:0})).filter(g=>g.left>0);
+ let c=num(S.cushion.saved),first=null;const at={one:0,three:0,debt:0};
+ for(let m=1;m<=360;m++){
+  const live=debts.filter(d=>d.b>.005),base=need+sum(live,d=>d.m);let paid=0;
+  if(m>1)for(const d of live)d.b*=1+d.r/1200;
+  for(const d of live){const q=Math.min(d.m,d.b);d.b-=q;paid+=q}
+  let pot=Math.min(Math.max(0,room+mins-paid)*ROOM,cap+mins-paid)+add;const start=pot,got={c:0,d:0,g:goals.map(()=>0)};
+  const cush=(cap,x)=>{const q=Math.max(0,Math.min(cap-c,x,pot));c+=q;got.c+=q;pot-=q};
+  const owe=(min,x)=>{for(const d of debts){if(d.r<=min)continue;const q=Math.min(d.b,x,pot);d.b-=q;x-=q;got.d+=q;pot-=q}};
+  const give=(i,x)=>{const g=goals[i],q=Math.max(0,Math.min(g.left,x,pot));g.left-=q;got.g[i]+=q;pot-=q;return q};
+  const goal=x=>{const o=goals.map((g,i)=>i).filter(i=>goals[i].left>0),dated=o.filter(i=>goals[i].n!==null).sort((a,b)=>goals[a].n-goals[b].n),un=o.filter(i=>goals[i].n===null);
+   for(const i of dated)x-=give(i,Math.min(x,goals[i].left/Math.max(1,goals[i].n-m+1)));
+   const t=sum(un,i=>goals[i].left),y=x;for(const i of un)x-=give(i,y*goals[i].left/t);
+   for(const i of dated)x-=give(i,x)};
+  const high=debts.some(d=>d.r>8&&d.b>.005);
+  if(c<base-.005){cush(base,start*.6);if(high)owe(8,start*.2);goal(start*.2)}
+  else if(high){owe(8,start*.7);goal(start*.2)}
+  else if(c<base*3-.005){cush(base*3,start*.5);goal(start*.5)}
+  else goal(pot);
+  cush(base,pot);owe(8,pot);cush(base*3,pot);goal(pot);owe(-1,pot);
+  if(m===1)first={...got,free:pot};
+  if(!at.one&&c>=base-.005)at.one=m;if(!at.three&&c>=base*3-.005)at.three=m;if(!at.debt&&!debts.some(d=>d.b>.005))at.debt=m;
+  for(const g of goals)if(!g.done&&g.left<.005)g.done=m;
+  if(at.three&&at.debt&&goals.every(g=>g.done))break}
+ return{first,at,goals,hadDebt:debts.length>0}}
+const onTime=p=>p.goals.every(g=>g.n===null||g.n<0||g.done&&g.done<=Math.max(1,g.n));
+let suggest=null;
+function drawSavings(v){
+ const cut=v.daily*S.trim/100,room=v.inc-v.need-v.want-v.mins+cut,ready=v.inc>0&&v.bills+v.want>0,cap=S.rule.p?v.inc*S.rule.s/100+cut:Infinity,put=Math.max(0,Math.min(room*ROOM,cap));suggest=null;$('sv-use').hidden=true;
+ $('sv-trimnote').textContent=!v.daily?'Set amounts for your fun spending on the Spend page to try this.':cut?`That frees up ${$$(cut)} a month. You'd have ${$$((v.daily-cut)*12/52)} a week for wants instead of ${$$(v.daily*12/52)}.`:`You've planned ${$$(v.daily)} a month for fun spending. Try a trim to see how the dates move.`;
+ $('sv-how').innerHTML=ready?[['Coming in',v.inc,''],['Needs',v.bills,''],['Now and then',v.irr,''],['Wants',v.want-cut,'br'],['Debt minimums',v.mins,'hot']].concat(room>0?[['Breathing room',room-put,''],['To put away',put,'hot']]:[]).map(([l,x,c])=>`<div class="bar ${c}"><span>${l}</span><i style="width:${Math.min(100,x/v.inc*100)}%"></i><b>${$$(x)}</b></div>`).join(''):'';
+ if(!ready||room<=0){$('sv-amt').textContent='$0';$('sv-split').innerHTML='';$('sv-now').textContent='';
+  $('sv-note').textContent=!ready?'Add your jobs and bills first.':`Needs, wants and minimum debt payments come to ${$$(-room)} more than you bring in. Fix that before setting savings targets.`;
+  $('sv-when').innerHTML=`<p>${ready?`Closing that gap comes first. ${v.daily-cut>=-room?'Trimming your fun spending could cover it.':'Trimming fun spending alone won\'t cover it, so look at bigger bills or more income too.'}`:'Your dates will show up here.'}</p>`;return}
+ const p=realistic(room,v.need,0,cap),f=p.first,fl=x=>Math.floor(x+.001),c=fl(f.c),d=fl(f.d),gs=f.g.map(fl),tot=c+d+sum(gs,x=>x),nm=g=>esc(g.name||'Unnamed goal');
+ $('sv-amt').textContent=$$(tot);if(!tot){$('sv-split').innerHTML='';$('sv-note').textContent='There\'s no room for extra savings yet. Keep up with your bills and minimum payments first.';$('sv-now').textContent='';$('sv-when').innerHTML='';return}
+ $('sv-note').textContent=`A month, to start. That's ${Math.round(tot/v.inc*100)}% of your take-home: ${$$(tot-d)} to savings and ${$$(d)} extra on debt.`;
+ const rows=[['Emergency',c,''],...p.goals.map((g,i)=>[nm(g.g),gs[i],'br']),['Extra on debt',d,'hot']].filter(x=>x[1]>0);
+ $('sv-split').innerHTML=rows.map(([l,x,k])=>`<div class="bar ${k}"><span>${l}</span><i style="width:${x/tot*100}%"></i><b>${$$(x)}</b></div>`).join('');
+ const cur=v.save+v.ex,diff=tot-cur;
+ $('sv-now').textContent=Math.abs(diff)<5?'Your plan already matches this.':diff>0?`Your plan has ${$$(cur)} a month going to savings and extra debt payments now. You could put away ${$$(diff)} more.`:`Your plan has ${$$(cur)} a month going to savings and extra debt payments now. That's ${$$(-diff)} more than looks realistic, so it may be hard to keep up.`;
+ const li=(t,x,n)=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${t}</h3><p>${n}</p></div><b class="mid" style="font-size:21px">${x}</b></div>`,at=n=>n?when(n):'Over 30 years';
+ let h=li('One month of needs',num(S.cushion.saved)>=v.need+v.mins?'Done':at(p.at.one),'Your first emergency money.')+li('Three months of needs',num(S.cushion.saved)>=(v.need+v.mins)*3?'Done':at(p.at.three),'Your full emergency money.');
+ if(p.hadDebt)h+=li('Debt-free',at(p.at.debt),'Including the minimum payments you already make.');
+ for(const g of p.goals){const late=g.done-Math.max(1,g.n);h+=li(nm(g.g),at(g.done),g.n===null?'No date set. Add one under What I\'m saving for to see if it\'s realistic.':g.n<0?'The date you set has passed. Pick a new one under What I\'m saving for.':!g.done?'Not realistic by the date you set.':late<=0?`On time. You wanted it by ${when(g.n)}.`:`${mo(late)} later than you wanted (${when(g.n)}).`)}
+ if(!S.goals.length)h+='<p class="hint">Add goals under What I\'m saving for to see dates for them here.</p>';
+ if(!onTime(p)){let a=0;for(let x=25;x<=3000;x+=25)if(onTime(realistic(room,v.need,x,cap))){a=x;break}
+  const w=v.daily-cut;h+=`<p id="sv-gap"><b>${a?`To hit every date, you'd need about ${$$(a)} more a month.`:'Those dates aren\'t realistic right now.'}</b> ${!a?'Move the dates back or lower the targets.':a<=w*.3?'Trimming your fun spending a little could cover it.':a<=w?'That\'s a big cut to your fun spending, so a later date or a smaller target may be easier to stick with.':'That\'s more than all of your fun spending, so move a date back, lower a target or bring in more.'}</p>`}
+ $('sv-when').innerHTML=h;
+ suggest={c,d,g:p.goals.map((g,i)=>[g.g.id,gs[i]])};$('sv-use').hidden=Math.abs(diff)<5&&!cut}
+const when=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.toLocaleDateString('en-CA',{month:'long',year:'numeric'})};
+const mo=n=>n+(n===1?' month':' months');
+const value=o=>{const a=num(o.amt),m=Math.min(12,Math.round(num(o.months))),r=num(o.rate),p=num(o.promo),f=num(o.fee);return[a*(p*m+r*(12-m))/1200+num(o.bonus)-(o.waive?0:f),a*r/100-f]};
+
+// Typical paycheque: the entered amount until 3 real ones are logged, then the average of the last 6.
+// Household: with two or more people, jobs, tips, bills and debts can belong to someone.
+const hh=()=>S.people.length>1,pName=p=>p.name.trim()||'No name',person=id=>S.people.find(p=>p.id===id),owner1=id=>person(id)?id:S.people[0]?.id;
+const whoOpts=share=>(share?[['','Shared']]:[]).concat(S.people.map(p=>[p.id,esc(pName(p))]));
+const whoTag=(id,share)=>!hh()?'':person(id)?pName(person(id)):share?'Shared':pName(S.people[0]);
+const jobPay=j=>payOf(j)*FQ[j.freq],EVERY={weekly:'every week',biweekly:'every 2 weeks',semi:'twice a month',monthly:'once a month'};
+const paysOf=j=>{const n=day(iso(new Date()));return S.pays.filter(x=>x.job===j.id&&num(x.amt)&&day(x.date)<=n&&day(x.date)>n-200&&!(j.since&&x.date<j.since)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6)};
+const payOf=j=>{const L=paysOf(j);return L.length>=3||!num(j.amt)&&L.length?sum(L,x=>num(x.amt))/L.length:num(j.amt)};
+function tipCalc(){const now=day(iso(new Date())),L=S.tips.filter(t=>num(t.amt)&&day(t.date)<=now),first=Math.min(...L.map(t=>day(t.date))),from=Math.max(now-83,first),W=L.filter(t=>day(t.date)>=from);
+ const real=L.length>=5&&now-first>=27&&W.length>0,avg=real?sum(W,t=>num(t.amt))/(now-from+1)*365/12:num(S.tip.night)*Math.min(14,num(S.tip.shifts))*52/12,tax=Math.min(60,num(S.tip.tax))/100,share=num(S.tip.share)/100;
+ return{L,real,avg,tax,share,plan:avg*share*(1-tax)}}
+function drawTips(t){const y=iso(new Date()),yr=t.L.filter(x=>x.date.slice(0,4)===y.slice(0,4)),mon=yr.filter(x=>x.date.slice(0,7)===y.slice(0,7)),ys=sum(yr,x=>num(x.amt)),pc=Math.round(t.tax*100);
+ $('tipsum').innerHTML=`<div><h3>This month</h3><p class="mid">${$$(sum(mon,x=>num(x.amt)))}</p><p>${mon.length} ${mon.length===1?'shift':'shifts'}. ${t.avg?`${t.real?'You average':'Your guess is'} about ${$$(t.avg)} a month.`:'Add a best guess below to use tips in your plan.'}</p></div><div><h3>Set aside for ${y.slice(0,4)} tax</h3><p class="mid">${$$(ys*t.tax)}</p><p>That's ${pc}% of the ${$$(ys)} in tips you've logged this year.</p></div>`;
+ const l=[...t.L].sort((a,b)=>b.date.localeCompare(a.date))[0];
+ $('lasttip').textContent=l?`Last shift, ${new Date(l.date+'T12:00').toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'})}: ${$$(num(l.amt))}. Move ${$$(num(l.amt)*t.tax)} to your tax savings.`:'After midnight? Shifts added before 5 am are dated the night before.';
+ $('estbox').hidden=t.real;
+ const D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((n,i)=>{const a=t.L.filter(x=>new Date(x.date+'T12:00').getDay()===i);return[n,a.length?sum(a,x=>num(x.amt))/a.length:0,a.length]}).filter(d=>d[2]),mx=Math.max(1,...D.map(d=>d[1]));
+ $('tipdays').innerHTML=t.L.length>=5?`<h3 style="margin-bottom:8px">Average shift by day</h3>${D.map(([n,v,c])=>`<div class="bar hot"><span>${n} (${c})</span><i style="width:${v/mx*100}%"></i><b>${$$(v)}</b></div>`).join('')}<p class="hint">The number beside each day is how many shifts you've logged.</p>`:''}
+let AF={};function calc(){
+ const tp=tipCalc(),chq=sum(S.jobs,j=>payOf(j)*FQ[j.freq]),inc=chq+tp.plan,bill=k=>sum(S.bills.filter(b=>b.kind===k),b=>num(b.amt)*(PER[b.per]||1));
+ const irr=sum(S.irr,x=>num(x.cost)/(+x.every||12)),bk=k=>sum(S.buckets.filter(b=>b.kind===k),b=>num(b.amt))*52/12,nb=bk('need'),bills=bill('need')+nb,need=bills+irr,daily=bk('want'),fixed=bill('fixed'),want=daily+fixed,owed=S.debts.filter(d=>num(d.bal)>0),mins=sum(owed,d=>num(d.min)),ex=owed.length?num(S.extra):0,cm=num(S.cushion.monthly);
+ const save=cm+sum(S.goals.filter(g=>num(g.saved)<num(g.target)),g=>num(g.monthly)),left=inc-need-want-mins-ex-save;
+ drawTips(tp);$('incout').textContent=inc?`Paycheques bring in ${$$(chq)} a month${S.jobs.some(j=>paysOf(j).length>=3)?', based on the real ones you\'ve added':''}.`+(tp.avg?` The plan counts on ${$$(tp.plan)} in tips, which is ${Math.round(tp.share*100)}% of your ${tp.real?'average':'guess'} of ${$$(tp.avg)} after setting aside ${Math.round(tp.tax*100)}% for tax.`:''):'';
+ $('lefth').textContent=left<0?'Short each month':'Left each month';$('left').textContent=$$(Math.abs(left));
+ $('leftnote').textContent=!inc?'Add your paycheques below to begin.':left<0?'More is going out than coming in.':`From ${$$(inc)} a month, after everything below.`;
+ const mx=Math.max(inc,need+want+mins+ex+save,1);
+ $('bars').innerHTML=[['Coming in',inc,''],['Needs',bills,''],['Now and then',irr,''],['Wants',want,'br'],['Debt',mins+ex,'hot'],['Savings',save,'hot']].map(([l,v,c])=>`<div class="bar ${c}"><span>${l}</span><i style="width:${v/mx*100}%"></i><b>${$$(v)}</b></div>`).join('');
+ const base=need+mins,cs=num(S.cushion.saved),high=owed.filter(d=>num(d.rate)>8).sort((a,b)=>num(b.rate)-num(a.rate));
+ const steps=[['Spend less than you bring in',inc>0&&bills+want>0&&left>=0],['Save one month of needs',base>0&&cs>=base],['Clear debt over 8% interest',inc>0&&!high.length],['Build three months of needs',base>0&&cs>=base*3],['Put money toward your goals',S.goals.some(g=>num(g.monthly)>0)]];
+ const at=steps.findIndex(s=>!s[1]);
+ $('route').innerHTML=steps.map(([t,d],i)=>`<li class="${d?'done':i===at?'now':''}">${t}${d?' (done)':i===at?' (you are here)':''}</li>`).join('');
+ const room=left>0?` You have ${$$(left)} a month free to help with this.`:'';
+ $('next').textContent=!inc?'Next step: enter the paycheque from each job, then your bills.':!(bills+want)?'Next step: add your bills and spending so you can see what\'s really left.':at===0?`Next step: find ${$$(-left)} a month. Look at your wants first (${$$(want)} a month), then call about your phone, internet and insurance.`:at===1?`Next step: build your emergency money to ${$$(base)}. You're ${$$(base-cs)} away.${room} Keep making every debt payment while you do.`:at===2?`Next step: put extra money on ${high[0].name||'your highest-rate debt'} at ${num(high[0].rate)}%.${room} Paying it down saves you that rate, guaranteed.`:at===3?`Next step: grow your emergency money to ${$$(base*3)}. You're ${$$(base*3-cs)} away.${room}`:at===4?'Next step: set a goal and a monthly amount under What I\'m saving for.':'You\'re on track. Read the TFSA and FHSA notes under What I\'m saving for, and ask work if they match RRSP savings.';
+ const pc=base?Math.min(100,cs/(base*3)*100):0,gap=base*3-cs;
+ $('cuout').innerHTML=base?`<div class="meter"><i style="width:${pc}%"></i></div><p>Covers ${(cs/base).toFixed(1)} months of needs and debt payments. Three months is ${$$(base*3)}${gap<=0?', and you have it.':cm?`, which you'd reach in ${when(Math.ceil(gap/cm))}.`:'. Add a monthly amount to see a date.'}</p>`:'<p class="hint">Add your bills on the Spend page to see how long this would last.</p>';
+ for(const g of S.goals){const t=num(g.target),s=num(g.saved),m=num(g.monthly),n=m?Math.ceil((t-s)/m):0;$('o-'+g.id).innerHTML=t?`<div class="meter"><i style="width:${Math.min(100,s/t*100)}%"></i></div>${s>=t?'You made it.':m?`${$$(t-s)} to go. You'd get there in ${when(n)} (${mo(n)}).`:`${$$(t-s)} to go. Add a monthly amount to see a date.`}`:'Add a target amount.'}
+ const A=payoff(S.debts,ex,(a,b)=>b.r-a.r),B=payoff(S.debts,ex,(a,b)=>a.b-b.b),C=payoff(S.debts,0,(a,b)=>b.r-a.r),card=(h,p,r)=>`<div><h3>${h}</h3><p>${p}</p>${r?`<p class="mid">${when(r.n)}</p><p>${mo(r.n)}, ${$$(r.int)} in interest</p>`:'<p class="mid">Not at this pace</p><p>Payments are too low to clear it within 50 years. Raise the payment or the extra.</p>'}</div>`;
+ $('debtout').innerHTML=owed.length?`<div class="two">${card('Highest rate first','Costs the least.',A)}${card('Smallest balance first','Gives you quicker wins.',B)}</div>${A&&C&&ex&&C.int-A.int>=1?`<p style="margin-top:16px">Your extra ${$$(ex)} a month saves about ${$$(C.int-A.int)} in interest and ${mo(C.n-A.n)}.</p>`:''}`:'';
+ const wb=(daily+nb)*12/52,wk=S.spends.filter(thisWeek),sp=sum(wk,x=>num(x.amt)),wl=wb-sp;
+ $('wkh').textContent=wb&&wl<0?'You went over this week by':'This week you can still spend';$('wk').textContent=wb?$$(Math.abs(wl)):'Not set';$('wkm').style.width=wb?Math.min(100,sp/wb*100)+'%':'0';
+ $('wknote').textContent=!wb?'Open Change my weekly amounts below to set your number.':`You've spent ${$$(sp)} of ${$$(wb)}. It starts over on Monday.`+(inc&&left<0?` Your plan is short ${$$(-left)} a month, so try to stay under this.`:'');
+ const bs=S.buckets.map(b=>{const u=sum(wk.filter(x=>x.b===b.id),x=>num(x.amt));return{b,u,l:num(b.amt)-u}}),worst=bs.filter(x=>x.l<-.005).sort((a,b)=>a.l-b.l)[0],spare=bs.filter(x=>x.l>0).sort((a,b)=>b.l-a.l),best=spare.find(x=>x.b.kind==='want'&&worst&&x.l>=-worst.l)||spare[0],bn=x=>x.b.name||'No name';
+ const w0=weekStart(),pw=[1,2,3,4,5,6].map(i=>{const a=w0-7*i,l=S.spends.filter(x=>day(x.date)>=a&&day(x.date)<a+7);return{a,t:sum(l,x=>num(x.amt))}}).filter(x=>x.t);$('pastbox').hidden=!pw.length;
+ $('past').innerHTML=pw.map(x=>`<li><span>Week of ${new Date(x.a*864e5).toLocaleDateString('en-CA',{timeZone:'UTC',month:'long',day:'numeric'})}${wb?`<small>${x.t>wb+.5?`${$$(x.t-wb)} over your ${$$(wb)}`:`${$$(wb-x.t)} under your ${$$(wb)}`}</small>`:''}</span><b>${$$(x.t)}</b></li>`).join('');
+ const ud=day(S.up),ug=day(iso(new Date()))-ud;$('st-last').textContent=isNaN(ud)?'':ug>=7?`Your last statement was added ${ug} days ago. Time for a new one.`:`Last statement added ${ug<=0?'today':ug===1?'yesterday':ug+' days ago'}.`;
+ $('bks').innerHTML=bs.map(x=>`<button type="button" data-spend="${x.b.id}" class="${x.l<-.005?'over':''}">${esc(bn(x))}<span>${num(x.b.amt)||x.u?x.l<-.005?$$(-x.l)+' over':$$(x.l)+' left':'No amount set'}</span><div class="meter"><i style="width:${num(x.b.amt)?Math.min(100,x.u/num(x.b.amt)*100):0}%"></i></div></button>`).join('')||'<p>Open Change my weekly amounts below to add some.</p>';
+ $('wkover').textContent=!worst?'':wl>0&&best?`${bn(worst)} is ${$$(-worst.l)} over. That's okay. Just spend less on ${bn(best)}.`:`Try not to spend any more until Monday.`;
+ const bt=billTotal(S.bills);$('billsum').innerHTML=S.bills.length?`<h3>All my bills</h3><p class="mid">${$$(bt)} a month</p>`:'<p>No bills yet. Start with rent or board, then your phone.</p>';
+ $('billlist').innerHTML=S.bills.map(b=>[b,nextDue(b)]).sort((a,b)=>(a[1]||'9').localeCompare(b[1]||'9')||monthly(b[0])-monthly(a[0])).map(([b,n])=>`<li><span>${esc(b.name||'No name')}<small>${n?`Due ${longDay(n)}`:'No due date yet'}${hh()?`. ${esc(whoTag(b.who,1))}`:''}</small>${b.per==='month'?'':`<small>About ${$$(monthly(b))} a month</small>`}</span><b>${$$(num(b.amt))}${b.per==='month'?'':b.per==='week'?' a week':' a year'}</b></li>`).join('');
+ const np=nextPay(),due=[],all2=S.bills.concat(S.debts.filter(d=>num(d.bal)>0).map(d=>({name:(d.name||'Debt').trim()+' payment',amt:d.min,per:'month',due:d.due})));for(const b of all2){if(!num(b.amt))continue;let n=nextDue(b);for(let g=0;n&&n<=np.date&&g<10;g++){due.push([b,n]);n=roll(b.due,b.per,iso(new Date(+n.slice(0,4),+n.slice(5,7)-1,+n.slice(8)+1)))}}
+ due.sort((a,b)=>a[1].localeCompare(b[1]));const dated=all2.some(b=>nextDue(b)),miss=all2.filter(b=>num(b.amt)&&!nextDue(b));$('soonbox').hidden=!all2.length;
+ $('soonh').textContent=np.known?`Bills due before your next payday, ${longDay(np.date)}`:'Bills due in the next two weeks';
+ $('soon').innerHTML=due.map(([b,n])=>`<li><span>${esc(b.name||'No name')}<small>Due ${longDay(n)}</small></span><b>${$$(num(b.amt))}</b></li>`).join('');
+ $('soont').innerHTML=!dated?'':due.length?`<b>Keep at least ${$$(sum(due,x=>num(x[0].amt)))} in your account for these.</b> Money you left in from earlier paycheques counts too.`:'Nothing is due before then.';
+ $('soonm').textContent=miss.length?`Missing a due date: ${miss.map(b=>b.name.trim()||'No name').join(', ')}. Add ${miss.length===1?'it':'them'} so nothing surprises you.`:'';
+ for(const b of document.querySelectorAll('.clr'))b.hidden=!CL[b.dataset.clear].has();
+ const dB=bt-S.setup.bills,dI=inc-S.setup.inc,stale=!example&&!!S.rule.p&&S.setup.inc>0&&inc>0&&(S.setup.old||Math.abs(dB)>=1||Math.abs(dI)>S.setup.inc*.05);
+ for(const e of document.querySelectorAll('.upd')){e.hidden=!stale;e.firstElementChild.textContent=`Your ${Math.abs(dB)>=1?'bills have':'pay has'} changed, so your weekly spending amount may be off.`}
+ if(stale&&S.setup.old)for(const e of document.querySelectorAll('.upd p'))e.textContent='The app now uses the classic 50/30/20 rule. Tap to update your weekly spending to match.';
+ const [tn,tw,ts]=(S.rule.p||'50/30/20').split('/').map(Number),used=[need+mins,want,save+ex],free=Math.max(0,inc-used[0]-used[1]-used[2]);
+ $('sm-h').textContent=$('wkh').textContent;$('sm-wk').textContent=$('wk').textContent;$('sm-note').textContent=wb?`You've spent ${$$(sp)} of ${$$(wb)} this week.`:'Set your weekly amounts on the Spend page.';
+ $('sm-bk').innerHTML=bs.filter(x=>num(x.b.amt)||x.u).map(x=>{const a=num(x.b.amt),o=x.l<-.005;return`<div class="wkb ${x.b.kind==='want'?'w':''} ${o?'over':''}"><b>${esc(bn(x))}</b><span>${o?`${$$(-x.l)} over your ${$$(a)}`:`${$$(x.u)} of ${$$(a)}`}</span><div class="meter"><i style="width:${a?Math.min(100,x.u/a*100):100}%"></i></div></div>`}).join('')||'<p>Set your weekly amounts on the Spend page.</p>';
+ {const nl=sum(bs.filter(x=>x.b.kind==='need'),x=>Math.max(0,x.l));AF={ok:inc>0&&wb>0,short:left<-.5?-left:0,nl,fun:Math.max(0,Math.min(wl-nl,sum(bs.filter(x=>x.b.kind==='want'),x=>x.l))),wk:daily*12/52,due:sum(due,x=>num(x[0].amt)),known:np.known,by:np.date,miss:miss.length}}
+ $('sm-rt').textContent=`The ${tn}/${tw}/${ts} rule says to use ${tn}% of your pay for needs, ${tw}% for wants and ${ts}% for savings. The line on each bar is that target.`;
+ $('sm-rule').innerHTML=inc?[['Needs',used[0],tn,''],['Wants',used[1],tw,'w'],['Savings and extra on debt',used[2],ts,'s']].map(([l,v,t,c])=>{const q=v/inc*100,g=inc*t/100,d=Math.round(v-g);return`<div class="rl ${c}"><p><b>${l}</b><b>${$$(v)}, ${Math.round(q)}%</b></p><div><i style="width:${Math.min(100,q)}%"></i><u style="left:calc(${t}% - 2px)"></u></div><span>${c==='s'?(d<-inc*.01?`${$$(-d)} a month short of the target.`:'On target. Nice work.'):d>inc*.01?`${$$(d)} a month over the target.`:`Within the target of ${$$(g)}.`}</span></div>`}).join('')+(free>=1?`<p style="margin-top:8px">${$$(free)} a month isn't planned yet. That's your safety room.</p>`:''):'<p>Add your jobs to see your split.</p>';
+ const li=(a,b,c)=>`<li><span>${esc(a)}${b?`<small>${esc(b)}</small>`:''}</span><b>${c}</b></li>`;
+ $('sm-inc').textContent=`${$$(inc)} a month`;
+ $('sm-jobs').innerHTML=S.jobs.map(j=>li(j.name||'Unnamed job',whoTag(j.who),$$(jobPay(j)))).join('')+(tp.plan?li('Tips','Counted low, after tax',$$(tp.plan)):'');
+ $('sm-due').textContent=due.length?$$(sum(due,x=>num(x[0].amt))):'None due';
+ $('sm-bills').innerHTML=due.slice(0,5).map(([b,n])=>li(b.name||'No name',`Due ${longDay(n)}`,$$(num(b.amt)))).join('')+(due.length>5?`<li><span>And ${due.length-5} more</span></li>`:'')||`<li><span>${dated?'Nothing due before your next payday.':'Add due dates on the Bills page to see them here.'}</span></li>`;
+ $('sm-sav').textContent=$$(num(S.cushion.saved)+num(S.pot)+sum(S.goals,x=>num(x.saved)));$('sm-owe').textContent=$$(sum(S.debts,x=>num(x.bal)));
+ const from=tp.real?S.tips.filter(x=>num(x.amt)):[],ft=sum(from,x=>num(x.amt)),pi=S.people.map(o=>({o,v:sum(S.jobs.filter(j=>owner1(j.who)===o.id),jobPay)+tp.plan*(ft?sum(from.filter(x=>owner1(x.who)===o.id),x=>num(x.amt))/ft:owner1(S.tip.who)===o.id?1:0),b:sum(S.bills.filter(b=>b.who===o.id),monthly)})),sh=sum(S.bills.filter(b=>!person(b.who)),monthly);
+ $('sm-fair').innerHTML=hh()&&inc?`<h3>Who brings in and pays what</h3><p class="hint">A fair way to split shared bills is by income, so whoever earns more pays more. Shared bills are ${$$(sh)} a month.</p><div class="two" style="margin-top:12px">${pi.map(x=>`<div><h3>${esc(pName(x.o))}</h3><p class="mid">${$$(x.v)} a month</p><p>${Math.round(x.v/inc*100)}% of the income. A fair share of shared bills is ${$$(sh*x.v/inc)}${x.b?`, plus ${$$(x.b)} of their own bills`:''}.</p></div>`).join('')}</div>`:'';
+ $('jobcards').innerHTML=S.jobs.map(j=>`<div class="job"><h3>${esc(j.name||'Unnamed job')}</h3>${hh()?`<p>${esc(whoTag(j.who))}</p>`:''}<p class="mid">${$$(payOf(j))} ${EVERY[j.freq]}</p><p>About ${$$(jobPay(j))} a month${paysOf(j).length>=3?', from your real paycheques':''}.</p><div class="acts"><a href="#payday" data-job="${j.id}">Add a paycheque</a></div></div>`).join('')+`<div class="job"><h3>Tips</h3><p class="mid">${tp.avg?`About ${$$(tp.avg)} a month`:'None yet'}</p><p>${tp.avg?`Your plan counts on ${$$(tp.plan)} of it, to be safe.`:'If any job pays tips, add them after each shift.'}</p><div class="acts"><a href="#tips">Add tips</a></div></div>`;
+ const hz=S.setup.size,ga=grocery(hz),gb=groc(),gn=num(gb?.amt);
+ $('hs-out').innerHTML=`Healthy food for ${homeText(hz)} costs about <b>${$$(ga)} a week</b> in Ontario. ${gn?`Your plan has ${$$(gn)}.`:'Your plan has no groceries yet.'}`;$('hs-use').textContent=`Use ${$$(ga)} a week for groceries`;$('hs-use').hidden=!ga||ga===gn;
+ $('ruletext').textContent=S.rule.p&&inc?`Your rule is ${S.rule.p}: needs, wants, then savings. Right now it's ${[need+mins,want,ex+save].map(x=>Math.round(x/inc*100)+'%').join(', ')}. Anything left is your safety room.`:'';
+ $('bkmonth').textContent=wb?`That's ${$$(wb)} a week, or about ${$$(daily+nb)} a month.`:'';
+ $('irrout').textContent=irr?`Set aside ${$$(irr)} a month to cover these. It's already in your plan.`:'';
+ const out=need+want+mins+ex+save,isT=$('pd-job').value==='tips',lp=[...S.pays].filter(x=>num(x.amt)).sort((a,b)=>b.date.localeCompare(a.date))[0],typed=num($('pd-amt').value),pa=Math.floor(typed||(isT?0:num(lp?.amt))),base2=Math.max(inc,out),
+  parts=[['Bills',bills-nb+fixed,''],['Now and then',irr,''],['Debt',mins+ex,'hot'],['Savings',save,'hot'],['Spending',daily+nb,'br'],['Free',Math.max(0,left),'']].map(([l,v,c])=>[l,base2?Math.round(pa*v/base2):0,c]);
+ if(base2)parts[parts.reduce((m,x,i)=>x[1]>parts[m][1]?i:m,0)][1]+=pa-sum(parts,x=>x[1]);
+ const SAY={Bills:'Leave this in your account for bills.',Spending:'Leave this in your account for groceries, gas and fun.',Savings:'Move this to savings today.',Debt:`Pay this on what you owe${owed.length?`, starting with ${owed.slice().sort((a,b)=>num(b.rate)-num(a.rate))[0].name||'the highest interest rate'}`:''}.`,'Now and then':'Move this to savings for car repairs and gifts.',Free:'Extra. Leave it alone in case something comes up.'};
+ for(const x of['pd-al','pd-dl','pd-add'])$(x).hidden=isT;
+ const nice=d=>new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric'}),pn=x=>S.jobs.find(j=>j.id===x.job)?.name;
+ $('pd-for').textContent=!pa?'':isT?`What to do with your ${$$(pa)} in tips, after tax`:typed?`What to do with this ${$$(pa)}`:`What to do with your ${$$(pa)}${pn(lp)?` from ${pn(lp)}`:''}, ${nice(lp.date)}`;
+ const mth=iso(new Date()).slice(0,7),pm=S.pays.filter(x=>x.date.slice(0,7)===mth),tm=S.tips.filter(x=>x.date.slice(0,7)===mth),pt=sum(pm,x=>num(x.amt)),tt2=sum(tm,x=>num(x.amt));
+ $('paysum').innerHTML=pm.length||tm.length?`<div><h3>Made this month</h3><p class="mid">${$$(pt+tt2)}</p><p>${$$(pt)} from ${pm.length} ${pm.length===1?'paycheque':'paycheques'} and ${$$(tt2)} in tips.</p></div>`:'';
+ $('split').innerHTML=pa&&out?(left<0?'<p style="margin-bottom:12px"><b>Your bills cost more than you make right now, so this won\'t cover everything.</b></p>':'')+'<ol class="do">'+['Bills','Spending','Savings','Now and then','Debt','Free'].map(n=>parts.find(x=>x[0]===n)).filter(x=>x[1]>0).map(([l,v])=>`<li><b>${$$(v)}</b><span>${esc(SAY[l])}</span></li>`).join('')+'</ol>':`<p>${out?isT?'No tips added in the last 7 days.':'Add your paycheque and this will tell you what to do with it.':'Answer the setup questions first, and this will tell you what to do with your pay.'}</p>`;
+ drawChart();drawSavings({inc,need,bills,irr,daily,want,mins,save,ex});
+ $('extext').textContent="These are made-up example numbers. Changes here aren't saved.";$('exbtn').textContent='Use my own numbers';$('ex').style.display=example?'flex':'none';document.body.classList.toggle('new',!example&&!hasData(S))}
+
+function drawChart(){const H=[...S.hist].filter(h=>/^\d{4}-\d\d$/.test(h.m)).sort((a,b)=>a.m.localeCompare(b.m)).slice(-12),svg=$('chart'),l=H.at(-1),f=H[0];svg.style.display=H.length>1?'block':'none';
+ if(!l){$('progtext').textContent='Add your savings and debt balances. Once a month, update them and your line will grow from here.';return}
+ const dd=num(f.d)-num(l.d),ds=num(l.s)-num(f.s),nm=m=>new Date(m+'-15T12:00').toLocaleDateString('en-CA',{month:'short'});
+ $('progtext').textContent=H.length<2?`Starting point: ${$$(num(l.d))} in debt and ${$$(num(l.s))} saved. Update your balances next month to see your first change.`:`Since ${nm(f.m)}, debt is ${dd>=0?'down':'up'} ${$$(Math.abs(dd))} and savings are ${ds>=0?'up':'down'} ${$$(Math.abs(ds))}.`+(l.m!==monthAgo(0)?' You haven\'t updated your balances this month.':'');
+ const w=svg.clientWidth;if(H.length<2||!w)return;const h=230,ix=m=>+m.slice(0,4)*12+ +m.slice(5),a=ix(f.m),n=ix(l.m)-a,mx=Math.max(1,...H.flatMap(x=>[num(x.d),num(x.s)])),X=m=>14+(ix(m)-a)/n*(w-130),Y=v=>18+(1-v/mx)*(h-52);
+ let yd=Y(num(l.d))+5,ys=Y(num(l.s))+5;if(Math.abs(yd-ys)<20){const c=(yd+ys)/2,q=yd<=ys?-10:10;yd=c+q;ys=c-q}
+ const line=(k,c)=>`<path d="M${H.map(x=>X(x.m).toFixed(1)+' '+Y(num(x[k])).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`+H.map(x=>`<circle cx="${X(x.m)}" cy="${Y(num(x[k]))}" r="5" fill="${c}"/>`).join('');
+ const step=Math.ceil(H.length/Math.max(2,Math.floor((w-130)/60)));
+ svg.innerHTML=`<path d="M14 ${h-34}H${w-116}" stroke="var(--line)" stroke-width="2"/>`+line('d','var(--brown)')+line('s','var(--hot)')+`<text x="${w-104}" y="${yd}">Debt ${$$(num(l.d))}</text><text x="${w-104}" y="${ys}">Saved ${$$(num(l.s))}</text>`+H.map((x,i)=>i%step?'':`<text x="${X(x.m)}" y="${h-10}" text-anchor="${i?'middle':'start'}">${nm(x.m)}</text>`).join('')}
+let cw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==cw){cw=w;drawChart()}});ro.observe($('v-progress'));
+addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.wp){W.people[d.wp].name=t.value;return}if(d.wj){W.jobs[d.wj][d.wf]=t.value;if($('su-gas'))$('su-gas').innerHTML=gasText();return}if(d.wb){const b=W.bills[d.wb];b[d.wf]=t.value;if(d.wf==='name'&&b.id.startsWith('new'))b.kind=kindOf(t.value);return}if(d.size){S.setup.size[d.size]=cnt(t.value,0);calc();changed();return}if(d.w){W[d.w]=t.value;if(d.w==='ad')W.adT=1;if(d.w==='hh'){while(W.people.length<2&&t.value==='us')W.people.push({id:uid(),name:''});if(!W.adT)W.ad=String(t.value==='us'?Math.max(W.people.length,cnt(W.ad,1)):1);if(t.value==='us'){for(const x of W.jobs)x.who=x.who||W.people[0].id;W.twho=W.twho||W.people[0].id}drawSetup();$('su-hh').focus()}if(d.w==='gasm'){drawSetup();$('su-gasm').focus()}else if($('su-gas'))$('su-gas').innerHTML=gasText();if(d.w==='rule')drawSetup();return}if(['bk','tip-amt','sp-amt','bl-name','bl-amt','bl-per','bl-due','bl-who','tip-who','jb-name','jb-amt','jb-freq','jb-who','hm-code','st-kind','st-file','bkfile'].includes(t.id))return;if(t.id==='pd-job'){if(t.value==='tips'||wasTips){pdSet=false;pdAmt()}wasTips=t.value==='tips';calc();return}if(t.id==='pd-amt'){pdSet=true;calc();return}if(t.id==='pd-date'){pdDate=true;return}if(t.id==='tip-date'){dateSet=true;return}
+ if(d.k){const r=S[d.k].find(x=>x.id===d.i);if(!r)return;r[d.f]=t.type==='checkbox'?t.checked:t.value;if(d.k==='jobs'&&d.f==='amt')r.since=iso(new Date());if(d.k==='buckets'&&d.f==='amt'){if(/^gas\b/i.test(r.name.trim())){S.setup.gasw=t.value;S.setup.gasm='own';if(S.setup.cars==='0'&&num(t.value)){S.setup.cars='1';S.setup.drive='yes'}}else if(/grocer/i.test(r.name)){S.setup.gro=t.value;if(num(t.value))S.setup.food='all'}}}
+ else if(t.id==='tip-share')S.tip.share=t.value;else if(t.id==='tip-tax')S.tip.tax=t.value;else if(t.id==='est-night')S.tip.night=t.value;else if(t.id==='est-shifts')S.tip.shifts=t.value;else if(t.id==='est-who')S.tip.who=t.value;else if(t.id==='cu-saved')S.cushion.saved=t.value;else if(t.id==='cu-monthly')S.cushion.monthly=t.value;else if(t.id==='extra')S.extra=t.value;else if(t.id==='pot')S.pot=t.value;else if(t.id==='sv-trim')S.trim=t.value;else return;
+ calc();changed()});
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.go){if(example)$('exbtn').onclick();W=null;step=0;location.hash=d.go;return}if(d.wpadd){W.people.push({id:uid(),name:''});if(!W.adT)W.ad=String(Math.max(W.people.length,cnt(W.ad,1)));drawSetup();$(`wp-${W.people.length-1}-name`).focus();return}
+ if(d.wpdel){const x=W.people.splice(+d.wpdel,1)[0];for(const y of W.jobs)if(y.who===x.id)y.who=W.people[0].id;for(const y of W.bills)if(y.who===x.id)y.who='';if(W.twho===x.id)W.twho=W.people[0].id;drawSetup();return}
+ if(d.wjadd){W.jobs.push({id:uid(),...T.jobs,who:W.people[0]?.id||''});drawSetup();$(`wj-${W.jobs.length-1}-name`).focus();return}if(d.wjdel){W.jobs.splice(+d.wjdel,1);drawSetup();return}
+ if(d.person){if(!S.people.length)S.people.push({id:uid(),name:'Me'});const r={id:uid(),name:''};S.people.push(r);draw();$(`people-${r.id}-name`).focus();changed();return}
+ if(d.clear){clearOne(b);return}
+ if(d.chip!==undefined){W.bills.push({id:'new'+uid(),name:d.chip,amt:'',per:'month',kind:kindOf(d.chip)});drawSetup();$(`wb-${W.bills.length-1}-${d.chip?'amt':'name'}`).focus();return}
+ if(d.wdel){W.bills.splice(+d.wdel,1);drawSetup();return}
+ if(d.upd){const old=S;W=prefill();const b=build();W=null;S=b.N;draw();changed();toast(b.over>0?'Updated. Your bills are more than your pay':`Updated. You can spend ${$$(b.week)} a week`,()=>{old.rev=S.rev;S=old;draw();changed()});return}
+ if(d.spend){spend(d.spend);return}
+ if(d.add){const r={id:uid(),...T[d.add]};S[d.add].push(r);draw();$(`${d.add}-${r.id}-name`).focus();changed()}
+ if(d.del){const a=S[d.del],i=a.findIndex(x=>x.id===d.i),r=a[i];if(!r)return;a.splice(i,1);draw();changed();toast(`Removed ${r.name||'row'}`,()=>{S[d.del].splice(i,0,r);draw();changed()})}});
+$('tipform').onsubmit=e=>{e.preventDefault();const amt=$('tip-amt').value,date=dateSet&&$('tip-date').value||shiftDay();
+ if(!num(amt)){toast('Enter how much you made');$('tip-amt').focus();return}
+ if(day(date)>day(iso(new Date()))){toast('That date hasn\'t happened yet');return}
+ if(S.tips.length>=MAXT){toast('The log is full. Copy a backup at the bottom of the page, then remove some old shifts');return}
+ const row={id:uid(),date,amt,who:hh()?$('tip-who').value:''};S.tips.push(row);$('tip-amt').value='';dateSet=false;draw();changed();toast(`Added ${$$(num(amt))}`,()=>{S.tips=S.tips.filter(x=>x.id!==row.id);draw();changed()})};
+$('spform').onsubmit=e=>{e.preventDefault();toast(num($('sp-amt').value)?'Now tap what it was for':'Enter how much you spent')};
+function spend(b){const amt=$('sp-amt').value,k=S.buckets.find(x=>x.id===b);if(!num(amt)){toast('Enter how much you spent first');$('sp-amt').focus();return}
+ const row={id:uid(),date:shiftDay(),amt,name:'',b},old=day(shiftDay())-100;S.spends=S.spends.filter(x=>!(day(x.date)<old)).slice(1-MAXT);S.spends.push(row);$('sp-amt').value='';draw();changed();toast(`Added ${$$(num(amt))} to ${k?.name||'your spending'}`,()=>{S.spends=S.spends.filter(x=>x.id!==row.id);draw();changed()})}
+$('sv-use').onclick=()=>{if(!suggest)return;const old=JSON.stringify([S.cushion.monthly,S.extra,S.goals.map(g=>[g.id,g.monthly])]),put=(c,x,g)=>{S.cushion.monthly=c;S.extra=x;for(const[i,v]of g){const t=S.goals.find(y=>y.id===i);if(t)t.monthly=v}draw();changed()};
+ put(String(suggest.c),String(suggest.d),suggest.g.map(([i,v])=>[i,String(v)]));toast(+S.trim?'Added to your plan. Lower your fun spending on the Spend page to match':'Added to your plan',()=>put(...JSON.parse(old)))};
+$('payform').onsubmit=e=>{e.preventDefault();const job=$('pd-job').value,amt=$('pd-amt').value,today=iso(new Date()),date=pdDate&&$('pd-date').value||today;if(job==='tips')return;
+ if(!num(amt)){toast('Enter how much you got paid');$('pd-amt').focus();return}
+ if(day(date)>day(today)){toast('That date hasn\'t happened yet');return}
+ if(S.pays.length>=MAXT){toast('The list is full. Remove some old paycheques first');return}
+ const row={id:uid(),date,amt,job};S.pays.push(row);pdSet=pdDate=false;draw();changed();toast(`Added ${$$(num(amt))}`,()=>{S.pays=S.pays.filter(x=>x.id!==row.id);draw();changed()})};
+let noDate='';$('hm-make').onclick=shareHome;$('hm-form').onsubmit=e=>{e.preventDefault();joinHome()};
+$('hm-copy').onclick=async()=>{try{await navigator.clipboard.writeText(home.code);toast('Code copied')}catch{toast('Press and hold the code to copy it')}};
+let leaving=0;$('hm-leave').onclick=()=>{const b=$('hm-leave'),t='Stop sharing on my side';if(!leaving){b.textContent='Tap again to stop';leaving=setTimeout(()=>{leaving=0;b.textContent=t},5000);return}clearTimeout(leaving);leaving=0;b.textContent=t;leaveHome()};
+$('hs-use').onclick=()=>{const old=JSON.stringify(S),v=String(grocery(S.setup.size)),g=groc();if(g)g.amt=v;else S.buckets.push({id:uid(),...T.buckets,name:'Groceries',kind:'need',amt:v});S.setup.gro='';S.setup.food='all';draw();changed();toast(`Groceries set to $${v} a week`,()=>{const o=norm(JSON.parse(old));o.rev=S.rev;S=o;draw();changed()})};
+$('jobform').onsubmit=e=>{e.preventDefault();const name=$('jb-name').value.trim(),amt=$('jb-amt').value;
+ if(!name){toast('Enter where you work');$('jb-name').focus();return}if(!num(amt)){toast('Enter your usual paycheque');$('jb-amt').focus();return}
+ if(S.jobs.length>=30){toast('The list is full');return}
+ const row={id:uid(),...T.jobs,name,amt,freq:$('jb-freq').value,who:hh()?$('jb-who').value:''};S.jobs.push(row);$('jb-name').value=$('jb-amt').value='';draw();changed();toast(`Added ${name}`,()=>{S.jobs=S.jobs.filter(x=>x.id!==row.id);draw();changed()})};
+addEventListener('click',e=>{const a=e.target.closest('a[data-job]');if(a){$('pd-job').value=a.dataset.job;wasTips=false;calc()}});
+$('billform').onsubmit=e=>{e.preventDefault();const name=$('bl-name').value.trim(),amt=$('bl-amt').value;
+ if(!name){toast('Enter what the bill is for');$('bl-name').focus();return}
+ if(!num(amt)){toast('Enter how much it is');$('bl-amt').focus();return}
+ if(!$('bl-due').value&&noDate!==name){noDate=name;toast('When is it due? Pick a date, or tap Add bill again to skip');$('bl-due').focus();return}
+ noDate='';if(S.bills.length>=100){toast('The list is full');return}
+ const row={id:uid(),name,amt,per:$('bl-per').value,kind:kindOf(name),due:$('bl-due').value,who:hh()?$('bl-who').value:''};S.bills.push(row);$('bl-name').value=$('bl-amt').value=$('bl-due').value='';$('bl-per').value='month';draw();changed();
+ toast(`Added ${name}`,()=>{S.bills=S.bills.filter(x=>x.id!==row.id);draw();changed()})};
+$('tipmore').onclick=()=>{all=true;draw()};
+$('exbtn').onclick=()=>{if(example){example=false;S=mine||norm({});mine=null;location.hash='summary';setTimeout(settle,0)}else{mine=S;S=EX();example=true}pdSet=false;draw()};
+$('exbtn2').onclick=()=>$('exbtn').onclick();let sure=0;$('wipe').onclick=()=>{const b=$('wipe');if(!sure){b.textContent=home&&!example?'Tap again to erase it for everyone':'Tap again to erase everything';sure=setTimeout(()=>{sure=0;b.textContent='Erase everything'},5000);return}
+ clearTimeout(sure);sure=0;b.textContent='Erase everything';if(example){$('exbtn').onclick();return}const old=S,n=norm({});n.rev=S.rev;S=n;W=null;step=0;draw();changed();location.hash='summary';toast('Everything is erased',()=>{old.rev=S.rev;S=old;draw();changed()})};
+// Setup: plain questions in, a full plan out.
+const FREQ=[['weekly','Every week'],['biweekly','Every 2 weeks'],['semi','Twice a month'],['monthly','Once a month']];
+// Extras are guessed from the name; she can switch any bill between Need and Want in the list.
+const kindOf=n=>/netflix|disney|crave|prime|spotify|music|stream|subscri|gym|game|sport|channel|apple|youtube|nails/i.test(n)?'fixed':'need';
+// A due date rolls forward on its own, week by week, month by month or year by year.
+const step1=(t,per,k)=>{const y=+t.slice(0,4),m=+t.slice(5,7)-1,d=+t.slice(8);if(per==='week')return iso(new Date(y,m,d+7*k));if(per==='2week')return iso(new Date(y,m,d+14*k));if(per==='semi')return iso(new Date(y,m,d+15*k));
+ const n=per==='year'?12*k:k,last=new Date(y,m+n+1,0).getDate();return iso(new Date(y,m+n,Math.min(d,last)))};
+const roll=(t,per,from)=>{if(isNaN(day(t)))return'';let k=0,x=t;while(x<from&&k<3000)x=step1(t,per,++k);return x};
+const nextDue=b=>roll(b.due,b.per,iso(new Date()));
+const longDay=t=>{const n=day(t)-day(iso(new Date()));return n===0?'today':n===1?'tomorrow':new Date(t+'T12:00').toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'})};
+// Next payday: each job's last paycheque plus how often it pays. No paycheques yet means two weeks from now.
+const nextPay=()=>{const t=ago(-1),L=S.jobs.map(j=>{const l=S.pays.filter(x=>x.job===j.id&&!isNaN(day(x.date))).map(x=>x.date).sort().at(-1);return l&&day(l)>day(t)-70?roll(l,{weekly:'week',biweekly:'2week',semi:'semi',monthly:'month'}[j.freq],t):''}).filter(Boolean).sort();return{date:L[0]||ago(-14),known:!!L[0]}};
+const monthly=b=>num(b.amt)*(PER[b.per]||1),billTotal=l=>sum(l,monthly);
+const hit=(list,id,re)=>list.find(x=>x.id===id)||list.find(x=>re.test(x.name));
+const RD=[['card',/card|visa|master/i,'Credit card','20.99'],['loan',/^car\b|loan|student/i,'Loan','8']];
+let W=null,step=0;
+const prefill=()=>{const w={rule:S.setup.rule,night:S.tip.night,shifts:S.tip.shifts,food:S.setup.food,drive:S.setup.drive,saved:S.cushion.saved},j=S.jobs;
+ w.hh=S.people.length>1?'us':S.setup.home||'me';Object.assign(w,{ad:String(S.setup.size.a),te:String(S.setup.size.t||''),ki:String(S.setup.size.k||''),cars:S.setup.cars,gro:S.setup.gro,gasw:S.setup.gasw,gasm:S.setup.gasm});if(w.cars==='0')w.cars='1';w.people=S.people.map(x=>({...x}));w.jobs=j.map(x=>({...x,was:String(Math.round(payOf(x)*100)/100||''),amt:String(Math.round(payOf(x)*100)/100||'')}));if(!w.jobs.length)w.jobs=[{id:uid(),...T.jobs}];w.twho=S.tip.who;
+ w.bills=S.bills.map(b=>({...b}));
+ for(const[k,re]of RD){const d=hit(S.debts,'su'+k,re);w[k]=d?.bal??'';w[k+'m']=d?.min??'';w[k+'r']=d?.rate??'';w[k+'d']=d?.due??''}
+ const g=S.goals.find(x=>x.id==='sugoal')||S.goals[0];w.gname=g?.name??'';w.gamt=g?.target??'';return w};
+const I=(k,l,c='')=>`<label class="${c}">${l}<input id="su-${k}" data-w="${k}" type="number" inputmode="decimal" min="0" step="any" value="${esc(W[k])}"></label>`,
+ TX=(k,l,c='')=>`<label class="${c}">${l}<input id="su-${k}" data-w="${k}" type="text" maxlength="60" value="${esc(W[k])}"></label>`,
+ DT=(k,l,c='')=>`<label class="${c}">${l}<input id="su-${k}" data-w="${k}" type="date" value="${esc(W[k])}"></label>`,
+ SL=(k,l,o,c='')=>`<label class="${c}">${l}<select id="su-${k}" data-w="${k}">${o.map(([v,t])=>`<option value="${v}"${W[k]===v?' selected':''}>${t}</option>`).join('')}</select></label>`;
+const wSize=()=>W.hh==='me'?{a:1,t:0,k:0}:{a:cnt(W.ad,1),t:cnt(W.te,0),k:cnt(W.ki,0)};
+const five=x=>x>=15?Math.floor(x/5)*5:Math.floor(x),lim=(x,a,b)=>Math.min(b,Math.max(a,x));
+function build(){
+ const N=norm(JSON.parse(JSON.stringify(S))),keep=S;
+ N.people=W.hh==='us'?W.people.map((x,i)=>({id:x.id,name:x.name.trim()||`Person ${i+1}`})):[];if(N.people.length<2)N.people=[];
+ N.jobs=W.jobs.filter(x=>num(x.amt)).map((x,i)=>{const o=S.jobs.find(y=>y.id===x.id),v={id:x.id,name:x.name.trim()||`Job ${i+1}`,freq:x.freq,who:x.who,amt:x.amt,since:x.since||'',km:x.km,days:x.days};if(o&&x.amt===x.was)v.amt=o.amt;else if(o)v.since=iso(new Date());return v});N.tip.who=W.twho;
+ N.tip.night=W.night;N.tip.shifts=W.shifts;const size=wSize(),cars=W.gasm==='none'?0:+W.cars||1;N.setup={food:W.food,drive:cars?'yes':'no',cars:String(cars),gasm:W.gasm,home:W.hh==='kids'?'kids':'',gro:W.gro,gasw:W.gasw,size,rule:W.rule,old:false,inc:0,bills:billTotal(N.bills)};N.cushion.saved=W.saved;
+ N.bills=W.bills.filter(b=>num(b.amt)).map(b=>({...b,name:b.name.trim()||'Bill',kind:b.kind||kindOf(b.name)}));
+ for(const[k,re,name,rate]of RD){const d=hit(N.debts,'su'+k,re),bal=num(W[k]),min=num(W[k+'m'])?W[k+'m']:String(Math.ceil(Math.max(10,bal*.03)));if(bal){if(d)Object.assign(d,{bal:W[k],min,due:W[k+'d'],rate:num(W[k+'r'])?W[k+'r']:rate});else N.debts.push({id:'su'+k,name,bal:W[k],rate:num(W[k+'r'])?W[k+'r']:rate,min,due:W[k+'d']})}else if(d)N.debts=N.debts.filter(x=>x!==d)}
+ if(num(W.gamt)){const g=N.goals.find(x=>x.id==='sugoal')||N.goals[0],v={name:W.gname||'My goal',target:W.gamt};if(g)Object.assign(g,v);else N.goals.push({id:'sugoal',...T.goals,...v})}
+ if(!N.goals.length)N.goals.push({id:'sugoal',...T.goals,name:'Savings for later',target:'5000'});
+ for(const[id,name,cost,on]of[['sucar','Car repairs and tires',String(900*cars),cars>0],['sugift','Gifts and surprises','300',true]]){const x=hit(N.irr,id,id==='sucar'?/car|tire/i:/gift/i);if(on&&!x)N.irr.push({id,name,cost,every:'12'});if(!on&&x?.id===id)N.irr=N.irr.filter(y=>y!==x)}
+ S=N;try{
+  const mon=52/12,inc=sum(N.jobs,j=>payOf(j)*FQ[j.freq])+tipCalc().plan,wk=inc/mon;
+  const std=[[0,'Eating out','want',.4],[1,'Entertainment','want',.3],[2,'Shopping','want',.3],[3,'Groceries','need',0],[4,'Gas','need',0]].map(([i,name,kind,part])=>{let b=N.buckets.find(x=>x.id==='bucket'+i)||N.buckets.find(x=>x.name.trim().toLowerCase()===name.toLowerCase());if(!b)N.buckets.push(b={id:'bucket'+i,name,kind,amt:''});return[b,part]});
+  const avg=grocery(size);std[3][0].amt=String(W.food==='none'?0:num(W.gro)||(W.food==='some'?five(avg/2):avg));std[4][0].amt=String(gasOf(W));
+  const mine5=std.map(x=>x[0]),bm=k=>sum(N.bills.filter(b=>b.kind===k),b=>num(b.amt)*(PER[b.per]||1)),needs=bm('need')+sum(N.buckets.filter(b=>b.kind==='need'),b=>num(b.amt))*mon+sum(N.irr,x=>num(x.cost)/(+x.every||12));
+  const mins=sum(N.debts.filter(d=>num(d.bal)>0),d=>num(d.min)),pc=inc?(needs+mins)/inc:1;
+  const rule=W.rule,[,w,f]=rule.split('/').map(x=>x/100),room=Math.max(0,inc-needs-mins);
+  const wants=Math.min(w*inc,room*w/(w+f)),future=Math.min(f*inc,room-wants);
+  const used=bm('fixed')+sum(N.buckets.filter(b=>b.kind==='want'&&!mine5.includes(b)),b=>num(b.amt))*mon,fun=Math.max(0,wants-used)/mon;
+  for(const[b,part]of std)if(part)b.amt=String(five(fun*part));
+  N.setup.inc=inc;N.setup.bills=billTotal(N.bills);N.rule={p:rule,s:inc?future/inc*100:0,c:1};N.trim='0';
+  const wantNow=used+sum(std.filter(x=>x[1]),x=>num(x[0].amt))*mon,left=inc-needs-wantNow-mins,p=realistic(Math.max(0,left),needs,0,future),fl=x=>String(Math.floor(x+.001));
+  N.cushion.monthly=fl(p.first.c);N.extra=fl(p.first.d);for(const g of N.goals)g.monthly='0';p.goals.forEach((g,i)=>g.g.monthly=fl(p.first.g[i]));
+  const save=num(N.cushion.monthly)+sum(N.goals,g=>num(g.monthly));
+  return{N,week:sum(N.buckets,x=>num(x.amt)),inc,needs,mins,wants:wantNow,save,extra:num(N.extra),rule,pc,over:needs+mins-inc,subs:used>wants+.5}}finally{S=keep}}
+const CH=['Rent or board','Phone','Internet','Car insurance','Netflix','Gym'];
+const wWho=(k,i,v,sh)=>W.hh!=='us'?'':`<label>${sh?'Who pays':'Whose job'}<select id="${k}-${i}-who" data-${k}="${i}" data-wf="who">${(sh?[['','Shared']]:[]).concat(W.people.map((x,n)=>[x.id,esc(x.name||`Person ${n+1}`)])).map(([a,t])=>`<option value="${a}"${a===(v||'')?' selected':''}>${t}</option>`).join('')}</select></label>`;
+const gasText=()=>{const g=`<b>${$$(gasOf(W))} a week</b>`;return W.gasm==='none'?'Your plan won\'t include gas.':W.gasm==='own'?(String(W.gasw??'')!==''?`Your plan will use ${g}.`:`Leave it blank and we'll use ${g}, the Ontario average.`):W.gasm==='avg'?`Your plan will use ${g}, at $40 for each car.`:commute(W.jobs,+W.cars||1)?`That's about ${g}. It counts your drive there and back, plus 50 km of errands a week for each car, with gas at $1.55 a litre. A truck or SUV will use more. Leave out rides you don't pay for.`:'Enter how far you drive to see your gas.'};
+const QS=[
+ ['Who is this plan for?','This sets your groceries and who earns and pays what.',()=>SL('hh','This plan is for',[['me','Just me'],['kids','Me and my kids'],['us','My household']],'w')+(W.hh==='us'?`<p class="w"><b>Who shares the money?</b> Add the people who earn or pay bills.</p>`:'')+(W.hh==='us'?`<div class="w">${W.people.map((x,i)=>`<div class="wb"><label>Person ${i+1}<input id="wp-${i}-name" data-wp="${i}" type="text" maxlength="40" value="${esc(x.name)}"></label>${W.people.length>2?`<button type="button" class="x" data-wpdel="${i}">Remove</button>`:''}</div>`).join('')}<button type="button" data-wpadd="1">Add another person</button></div>`:'')+(W.hh==='me'?'':`<p class="w"><b>How many people live in your home?</b> Count everyone you buy groceries for, including yourself.</p><div class="w heads">${[['ad','Adults'],['te','Teens 13-17'],['ki','Kids under 13']].map(([k,l])=>`<label>${l}<input id="su-${k}" data-w="${k}" type="number" inputmode="numeric" min="0" max="20" step="1" placeholder="0" value="${esc(W[k])}"></label>`).join('')}</div>`)],
+ ['Where do you work?','Add each job. Use the amount that lands in your bank account, and don\'t count tips yet.',()=>`<div class="w">${W.jobs.map((x,i)=>`<div class="wb"><label>Job<input id="wj-${i}-name" data-wj="${i}" data-wf="name" type="text" maxlength="60" value="${esc(x.name)}"></label>${W.jobs.length>1?`<button type="button" class="x" data-wjdel="${i}">Remove</button>`:'<span></span>'}<label>Each paycheque<input id="wj-${i}-amt" data-wj="${i}" data-wf="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="$" value="${esc(x.amt)}"></label><label>How often<select id="wj-${i}-freq" data-wj="${i}" data-wf="freq">${FREQ.map(([v,t])=>`<option value="${v}"${x.freq===v?' selected':''}>${t}</option>`).join('')}</select></label>${wWho('wj',i,x.who,0)}</div>`).join('')}<button type="button" data-wjadd="1">Add another job</button></div>`],
+ ['Do you make tips?','Think of a normal night, not your best one.',()=>I('night','Tips on a normal shift')+I('shifts','Shifts a week')+(W.hh==='us'?SL('twho','Whose tips?',W.people.map((x,i)=>[x.id,esc(x.name||`Person ${i+1}`)]),'w'):'')],
+ ['What bills do you pay?','Tap each one you pay. Then enter how much it is and when it\'s due next. Not sure of a date? Skip it for now. Leave out loans, credit cards, groceries and gas. Those come next.',()=>`<div class="chips w">${CH.map(c=>`<button type="button" data-chip="${c}">${c}</button>`).join('')}<button type="button" data-chip="">Something else</button></div><div class="w">${W.bills.map((b,i)=>`<div class="wb"><label>Bill<input id="wb-${i}-name" data-wb="${i}" data-wf="name" type="text" maxlength="60" value="${esc(b.name)}"></label><button type="button" class="x" data-wdel="${i}" aria-label="Remove ${esc(b.name||'bill')}">Remove</button><label>Each ${b.per}<input id="wb-${i}-amt" data-wb="${i}" data-wf="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="$" value="${esc(b.amt)}"></label><label>Next due date<input id="wb-${i}-due" data-wb="${i}" data-wf="due" type="date" value="${esc(b.due||'')}"></label>${wWho('wb',i,b.who,1)}</div>`).join('')}</div>`],
+ ['What do you spend on gas?','If you know what you spend, type it in. If not, the app can work it out from how far you drive to work.',()=>SL('gasm','How should we set your gas?',[['own','I\'ll enter my own amount'],['drive','Work it out from my drive'],['avg','Use the Ontario average'],['none','I don\'t pay for gas']],'w')
+  +(W.gasm==='own'?I('gasw','Gas each week','w'):W.gasm==='drive'?`<div class="w">${W.jobs.map((x,i)=>`<div class="wb"><p class="w"><b>${esc(x.name||`Job ${i+1}`)}</b></p><label>Km to work, one way<input id="wj-${i}-km" data-wj="${i}" data-wf="km" type="number" inputmode="decimal" min="0" step="any" value="${esc(x.km)}"></label><label>Days a week<input id="wj-${i}-days" data-wj="${i}" data-wf="days" type="number" inputmode="decimal" min="0" max="7" step="any" placeholder="5" value="${esc(x.days)}"></label></div>`).join('')}</div>`:'')
+  +(W.gasm==='none'?'':SL('cars','How many cars?',[['1','1'],['2','2'],['3','3 or more']],'w'))+`<p class="w" id="su-gas" aria-live="polite">${gasText()}</p>`],
+ ['Do you pay for groceries?',()=>`If you don\'t know what you spend, leave it blank. Healthy food for ${homeText(wSize())} costs about ${$$(grocery(wSize()))} a week in Ontario, so we\'ll start there.`,()=>SL('food','Groceries',[['all','Yes, all'],['some','About half'],['none','No']])+I('gro','Groceries each week')],
+ ['Do you owe money on a credit card?','It\'s all in your credit card app. If you don\'t owe anything, tap Next. If you can\'t find something, leave it blank.',()=>I('card','How much you owe','w')+I('cardm','Payment each month')+I('cardr','Interest rate %')+DT('cardd','Next payment due','w')],
+ ['Do you have a car loan or student loan?','If you have more than one, add the others later under What I owe.',()=>I('loan','How much you owe','w')+I('loanm','Payment each month')+I('loanr','Interest rate %')+DT('loand','Next payment due','w')],
+ ['How much do you have saved?','Count money you don\'t plan to spend soon.',()=>I('saved','Saved so far','w')],
+ ['What would you love to save for?','Pick one thing, like a trip or first and last month\'s rent. Not sure? Tap Next.',()=>TX('gname','I want','w')+I('gamt','What it costs','w')]];
+function drawSetup(){if(!W)W=prefill();const q=QS[step],last=!q;$('su-back').textContent=step?'Back':'Cancel';$('su-next').textContent=last?'Use these numbers':step===QS.length-1?'Show my numbers':'Next';$('su-next').hidden=false;
+ if(!last){$('su-n').innerHTML=`<span class="meter" style="display:block;background:var(--bg)"><i style="width:${(step+1)/QS.length*100}%"></i></span>${step+1} of ${QS.length}`;$('su-h').textContent=q[0];$('su-p').textContent=typeof q[1]==='function'?q[1]():q[1];$('su-b').innerHTML=`<div class="qs">${q[2]()}</div>`;return}
+ const b=build(),bad=b.inc<=0||b.over>0;$('su-n').textContent='';$('su-h').textContent=b.inc<=0?'We need your pay first':bad?'Your bills are more than your pay':`You can spend ${$$(b.week)} a week`;
+ if(b.inc<=0){$('su-p').textContent='Go back to your jobs and enter at least one paycheque.';$('su-b').innerHTML='';$('su-next').hidden=true;return}
+ $('su-p').textContent=bad?`Needs and debt payments come to ${$$(b.over)} a month more than you bring in, so there's nothing left for fun or savings yet. Check your answers first. If they're right, talk to someone you trust about which bill to lower.`:`Each month, put ${$$(b.save)} into savings${b.mins+b.extra?` and pay ${$$(b.mins+b.extra)} on what you owe`:''}. Add each paycheque on the Jobs page and it shows you how.`;
+ const RT=[['50/30/20','50/30/20, the classic'],['60/20/20','60/20/20, for higher bills'],['40/20/40','40/20/40, saves more']],pct=x=>Math.round(x/b.inc*100)+'%',t=b.rule.split('/'),fut=b.save+b.extra;
+ const open=$('su-why')?.open;
+ $('su-b').innerHTML=`${b.N.bills.some(x=>/rent|board|mortgage|condo/i.test(x.name))?'':`<p style="margin-bottom:14px"><b>${b.N.bills.length?'You didn\'t add rent or board. If you pay it, go back and add it':'You didn\'t add any bills. If you pay some, go back and add them'}, or these numbers will be too high.</b></p>`}${b.N.buckets.filter(x=>num(x.amt)).map((x,_,a)=>`<div class="bar ${x.kind==='want'?'br':''}"><span>${esc(x.name)}</span><i style="width:${num(x.amt)/Math.max(...a.map(y=>num(y.amt)))*100}%"></i><b>${$$(num(x.amt))}</b></div>`).join('')}
+ ${!bad&&b.subs?'<p style="margin-top:12px">Your streaming and subscriptions use up all your fun money. Cancelling one would help.</p>':''}
+ <details id="su-why"${open?' open':''}><summary>How the 50/30/20 rule works</summary><p style="margin:0 0 14px;max-width:62ch">You bring in about ${$$(b.inc)} a month. The ${b.rule} rule uses ${t[0]}% for needs, ${t[1]}% for wants and ${t[2]}% for savings. Minimum debt payments count as needs, and extra payments count as savings.${b.pc>t[0]/100+.005?` Your needs are ${pct(b.needs+b.mins)}, so wants and savings were lowered to fit.`:''} Tips are counted low to be safe.${num(W.gro)||W.food==='none'?'':` Groceries start from what healthy food costs in Ontario for ${esc(homeText(b.N.setup.size))}.`} Groceries, gas, car repairs and gifts are starting points you can change later.${num(W.card)&&!num(W.cardr)||num(W.loan)&&!num(W.loanr)?' So are the interest rates you left blank.':''}</p>
+ <div class="three">${[['Needs',b.needs+b.mins],['Wants',b.wants],['Savings',fut]].map(([l,v])=>`<div><h3>${l}</h3><p class="mid">${$$(v)}</p><p>${pct(v)} of your pay</p></div>`).join('')}</div>
+ <div class="qs" style="margin-top:18px">${SL('rule','Try a different split',RT,'w')}</div></details>`}
+$('setup').onsubmit=e=>{e.preventDefault();if(step<QS.length){step++;drawSetup();scrollTo(0,0);return}
+ const old=S,b=build();if(b.inc<=0)return;S=b.N;W=null;step=0;pdSet=false;draw();changed();location.hash='summary';toast('Your numbers are set',()=>{old.rev=S.rev;S=old;draw();changed()})};
+$('su-back').onclick=()=>{if(step){step--;drawSetup();scrollTo(0,0)}else{W=null;location.hash='summary'}};
+$('bkcopy').onclick=async()=>{const t=JSON.stringify(example?mine:S);$('bk').value=t;try{await navigator.clipboard.writeText(t);toast('Backup copied')}catch{$('bk').select();toast('Select the text in the box and copy it')}};
+$('bkload').onclick=()=>{let o;try{o=JSON.parse($('bk').value)}catch{}if(!o||o.v!==1||!(o.pay||o.jobs)){toast('That doesn\'t look like a backup from this app');return}
+ const old=example?mine:S,n=norm(o);n.rev=old.rev;n.stamp='';example=false;mine=null;S=n;$('bk').value='';draw();changed();toast('Backup loaded',()=>{old.rev=S.rev;S=old;draw();changed()})};
+// ---- Can I afford it? Checks this week's fun money, and the account balance once bills and needs are held back. ----
+$('afform').onsubmit=e=>{e.preventDefault();const p=num($('af-amt').value),raw=$('af-cash').value,has=raw!=='',o=$('af-out'),put=(h,t)=>{o.innerHTML=`<b>${h}</b><p>${t}</p>`};document.activeElement?.blur?.();
+ if(!p){put('Enter the price first','Type in how much it costs.');return}
+ if(!AF.ok){put('Set up your plan first','Add your jobs and weekly spending so the app knows what you can spend.');return}
+ const until=AF.known?`before your next payday, ${longDay(AF.by)}`:'in the next two weeks',hold=AF.due+AF.nl,safe=has?Math.max(0,num(raw)-hold):Infinity,can=Math.floor(Math.min(AF.fun,safe)*100)/100,why=(has?`You need ${$$(AF.due)} for bills due ${until}, and ${$$(AF.nl)} for groceries, gas and other needs this week.`:`This only looks at this week's fun money. Add what's in your account to check it against your bills too.`)+(AF.miss?' Some bills have no due date, so they aren\'t counted.':'');
+ if(AF.short){put('Not right now',`Your plan is short ${$$(AF.short)} a month. Fix that first, then check again.`);return}
+ if(p<=can){put('Yes, you can',`You'd have ${$$(can-p)} left for fun until Monday. ${why}`);return}
+ if(has&&num(raw)<hold){put('Not right now',`Keep what you have. ${why}`);return}
+ const wks=AF.wk>0?Math.ceil((p-can)/AF.wk):0;
+ put('Not yet',(wks&&wks<=104?`You have ${$$(can)} you can use now. If you skip other fun spending, you could buy it in about ${wks} week${wks>1?'s':''}. `:'It\'s more than your plan has room for. ')+why)};
+for(const i of['af-amt','af-cash'])$(i).addEventListener('input',()=>$('af-out').innerHTML='');
+// ---- Statements: read on the device, never uploaded ----
+const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+function csvRows(t){const d=[',',';','\t'].map(c=>[c,t.slice(0,4000).split(c).length]).sort((a,b)=>b[1]-a[1])[0][0],R=[];let r=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"'&&!f.trim()){q=true;f=''}else if(c===d){r.push(f.trim());f=''}else if(c==='\n'){r.push(f.trim());R.push(r);r=[];f=''}else if(c!=='\r')f+=c}
+ r.push(f.trim());R.push(r);return R.filter(x=>x.some(Boolean))}
+const money=t=>{let x=String(t??'').replace(/[$\s\u00a0"']|CAD?/gi,'').replace(/\u2212/g,'-');if(!x)return NaN;const neg=/^\(.*\)$|-$|^-/.test(x);x=x.replace(/[()+-]/g,'');if(/,\d\d$/.test(x))x=x.replace(/\./g,'').replace(',','.');x=x.replace(/,/g,'');return/^\d*\.?\d+$|^\d+\.$/.test(x)?(neg?-1:1)*+x:NaN};
+function dateOf(t,dm){t=String(t??'').trim().replace(/[T ]\d\d?:\d\d.*$/,'');let m,y,mo,d;
+ if(m=t.match(/^(\d{4})[-\/.]?(\d\d)[-\/.]?(\d\d)$/))[,y,mo,d]=m;else if(m=t.match(/^(\d\d?)[-\/.](\d\d?)[-\/.](\d{4}|\d\d)$/)){[,mo,d,y]=m;if(dm)[mo,d]=[d,mo]}
+ else if(m=t.match(/^([a-z]{3})[a-z]*\.? (\d\d?),? (\d{4})$/i)){mo=MON.indexOf(m[1].toLowerCase())+1;d=m[2];y=m[3]}else if(m=t.match(/^(\d\d?)[ -]([a-z]{3})[a-z]*\.?,?[ -](\d{4}|\d\d)$/i)){mo=MON.indexOf(m[2].toLowerCase())+1;d=m[1];y=m[3]}else return'';
+ y=+y<100?2000+ +y:+y;if(!(+mo>=1&&+mo<=12&&+d>=1&&+d<=31&&y>1990&&y<2100))return'';return`${y}-${String(+mo).padStart(2,'0')}-${String(+d).padStart(2,'0')}`}
+const dayFirst=l=>l.some(t=>{const m=String(t).match(/^(\d\d?)[-\/.](\d\d?)[-\/.]\d{2,4}/);return m&&+m[1]>12});
+// Gives [{date,name,out}]. out is above zero for money spent and below zero for money in.
+function readStatement(t,kind){t=t.replace(/^\ufeff/,'');
+ if(/<STMTTRN>/i.test(t))return t.split(/<STMTTRN>/i).slice(1).map(x=>{const g=k=>(x.match(new RegExp('<'+k+'>([^<\\r\\n]*)','i'))?.[1]||'').trim().replace(/&amp;/g,'&');const n=g('NAME'),m=g('MEMO');return{date:dateOf(g('DTPOSTED').slice(0,8)),name:n&&m&&!m.includes(n)?n+' '+m:m||n,out:-money(g('TRNAMT'))}}).filter(x=>x.date&&x.out);
+ const R=csvRows(t);let h=R.findIndex((r,i)=>i<15&&r.length>2&&r.some(c=>/date/i.test(c))&&r.some(c=>/amount|debit|credit|withdraw|deposit|cad\$|montant/i.test(c))&&!r.some(c=>dateOf(c))),D,A=-1,O=-1,I=-1,N=[],K=-1,B;
+ if(h>=0){const H=R[h],f=(...x)=>{for(const q of x){const i=H.findIndex(c=>q.test(c));if(i>=0)return i}return-1};B=R.slice(h+1);D=f(/trans.*date/i,/^date$/i,/date/i);O=f(/debit|withdraw|money out|funds out/i);I=f(/credit(?! ?card)|deposit|money in|funds in/i);A=f(/^amount$/i,/amount/i,/cad\$/i,/montant/i);if(O>=0&&I>=0)A=-1;else O=I=-1;
+  N=H.map((c,i)=>/desc|name|memo|merchant|payee|detail|^transaction$/i.test(c)&&!/holder|date|type/i.test(c)&&i!==D?i:-1).filter(i=>i>=0);
+  K=H.findIndex((c,i)=>B.length&&B.every(r=>!r[i]||/^(debit|credit|dr|cr)$/i.test(r[i]))&&B.some(r=>r[i]))}
+ else{B=R;const w=Math.max(...R.map(r=>r.length)),C=[...Array(w).keys()],full=(i,g)=>R.filter(r=>g(r[i])).length;D=C.find(i=>full(i,x=>dateOf(x)||dateOf(x,1))>=R.length*.8)??-1;if(D<0)return[];
+  const nums=C.filter(i=>i!==D&&full(i,x=>!isNaN(money(x)))>0&&full(i,x=>x&&isNaN(money(x)))<=R.length*.1&&!R.some(r=>/^\d{12,}$/.test(r[i]||'')));
+  let pair;for(let a=0;a<nums.length&&!pair;a++)for(let b=a+1;b<nums.length&&!pair;b++)if(R.every(r=>!(money(r[nums[a]])&&money(r[nums[b]])))&&R.some(r=>money(r[nums[a]])||money(r[nums[b]])))pair=[nums[a],nums[b]];
+  if(pair)[O,I]=pair;else A=nums[0]??-1;
+  const txt=C.filter(i=>i!==D&&!nums.includes(i)&&!R.some(r=>/\*{3}|^\d{12,}$/.test(r[i]||'')));N=txt.length?[txt.sort((a,b)=>sum(R,r=>(r[b]||'').length)-sum(R,r=>(r[a]||'').length))[0]]:[]}
+ if(D<0||A<0&&O<0)return[];const dm=dayFirst(B.map(r=>r[D]));
+ const L=B.map(r=>{const date=dateOf(r[D],dm),name=[...new Set(N.map(i=>r[i]).filter(Boolean))].join(' ');let out;if(O>=0){out=(Math.abs(money(r[O]))||0)-(Math.abs(money(r[I]))||0)}else{out=money(r[A]);if(K>=0)out=/^c/i.test(r[K])?-Math.abs(out):Math.abs(out)}return{date,name,out}}).filter(x=>x.date&&x.out);
+ if(O<0&&K<0){const neg=L.filter(x=>x.out<0).length;if(kind==='bank'?neg>0||L.some(x=>/payroll|deposit/i.test(x.name)):neg>L.length/2)for(const x of L)x.out=-x.out}
+ return L}
+const NOISE=/\b(pos|point of sale|purchase|interac|contactless|visa debit|debit|retail|idp|opos|fpos|preauthorized|pre-authorized|recurring|payment to|sq|tst|paypal|www|com|ca|on|ont|ontario|canada|inc|ltd|the)\b/gi;
+const shop=n=>{const c=n.replace(/[*#]/g,' ').replace(/\S*\d\S*/g,' ').replace(NOISE,' ').replace(/[^A-Za-z\u00c0-\u017f&' ]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();return(c||n.replace(/\d{5,}/g,'').trim().toLowerCase()||'no name').split(' ').slice(0,3).join(' ').slice(0,40)};
+const nice=n=>n.replace(/(^|[ &])([a-z\u00e0-\u017f])/g,(m,a,b)=>a+b.toUpperCase());
+const GUESS=[['skip',/\b(transfer|tfr|trsf|mortgage|loan|credit card|bill payment|visa payment|mastercard|amex|line of credit|loc pay|nsf|investment|tfsa|rrsp)\b|payment.*(visa|mastercard|card)|(visa|mastercard|mc|amex).*(payment|pymt)/i],
+ ['Gas',/\b(esso|shell|petro|petrocan|petro-canada|ultramar|pioneer|husky|mobil|chevron|sunoco|gas bar|gasbar|fuel|circle k|costco gas|cdn tire gas|canadian tire gas|7-eleven)\b/i],
+ ['Groceries',/\b(loblaws?|no ?frills|nofrills|food basics|metro|sobeys|freshco|zehrs|fortinos|farm boy|superstore|foodland|independent|longos?|longo's|wal-?mart|costco|t&t|grocer\w*|valu-?mart|supermarket|bulk barn|m&m food|giant tiger|market|butcher|fresh)\b/i],
+ ['Eating out',/mcdonald|tim horton|starbucks|subway|a&w|a & w|wendy|harvey|burger|pizza|pizzeria|restaurant|grill|cafe|coffee|sushi|shawarma|\bpub\b|\bbar\b|uber ?eats|skip ?the|doordash|kfc|popeye|taco|chipotle|dairy queen|second cup|swiss chalet|boston pizza|diner|kitchen|bakery|noodle|thai|pho\b|osmow|mary brown/i],
+ ['Entertainment',/cineplex|theatre|cinema|steam|playstation|xbox|nintendo|ticketmaster|lcbo|beer store|wine rack|bowling|golf|lottery|olg|casino|concert|museum/i],
+ ['Shopping',/amazon|amzn|winners|dollarama|dollar tree|shoppers|sephora|h&m|old navy|ikea|best buy|canadian tire|cdn tire|value village|marshalls|homesense|indigo|chapters|staples|home depot|lowe|rona|etsy|ebay|shein|temu|aritzia|roots|sport chek|rexall|pharm|hair|salon|nails/i]];
+const BILLY=/\b(bell|rogers|telus|koodo|fido|freedom|virgin|public mobile|chatr|cogeco|hydro|toronto hydro|enbridge|reliance|insurance|assurance|intact|belair|desjardins|aviva|netflix|spotify|disney|crave|prime video|youtube|apple|icloud|goodlife|fit4less|planet fitness|rent)\b/i;
+const words=t=>t.toLowerCase().split(/[^a-z0-9&]+/).filter(x=>x.length>3);
+function guess(g){const known=S.shops.find(x=>x.name===g.k);if(known&&(['skip','bill',''].includes(known.b)||S.buckets.some(b=>b.id===known.b)))return known.b;
+ const full=g.L[0].name,w=words(g.k+' '+full);if(S.bills.some(b=>words(b.name).some(x=>w.includes(x))&&num(b.amt)&&g.L.some(x=>Math.abs(x.out-num(b.amt))<=num(b.amt)*.25)||g.L.some(x=>Math.abs(x.out-num(b.amt))<.01&&b.due&&day(x.date)>=day(b.due)-40&&Math.abs(+x.date.slice(8)-+b.due.slice(8))<=4)))return'bill';
+ if(S.debts.some(d=>num(d.min)&&g.L.some(x=>Math.abs(x.out-num(d.min))<.01)))return'skip';
+ for(const[n,re]of GUESS)if(re.test(full)||re.test(g.k)){if(n==='skip')return/e-?transfer|etransfer/i.test(full)?'?':'skip';const b=S.buckets.find(x=>x.name.trim().toLowerCase()===n.toLowerCase());if(b)return b.id}
+ return BILLY.test(full)?'newbill':'?'}
+const hash=t=>{let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31+c)>>>0}return'st'+a.toString(36)+b.toString(36)};
+let ST=null;
+const jobFor=x=>{if(!/payroll|pay\b|paie|salary|wages/i.test(x.name)||!S.jobs.length)return null;const w=words(x.name),j=S.jobs.find(j=>words(j.name).some(q=>w.includes(q)));if(j)return j;const l=S.jobs.map(j=>[Math.abs(payOf(j)+x.out)/Math.max(1,payOf(j)),j]).sort((a,b)=>a[0]-b[0]);return l[0][0]<=.3?l[0][1]:null};
+async function openFiles(files){$('st-err').textContent='';const kind=$('st-kind').value,L=[];let bad='';
+ for(const f of files){if(f.size>5e6){bad='That file is too big. Try a shorter time.';continue}const t=await f.text();if(/^%PDF/.test(t)||/\.pdf$/i.test(f.name)){bad='That\'s a PDF. Go back to your bank and pick CSV instead.';continue}if(/^PK\x03\x04/.test(t)){bad='That\'s an Excel file. Go back to your bank and pick CSV instead.';continue}
+  let l=[];try{l=readStatement(t,kind)}catch{}if(!l.length){bad=`We couldn't find any purchases in ${f.name}. Check that it's a CSV from your bank.`;continue}
+  const seenN={};for(const x of l){x.name=x.name.replace(/\d{8,}/g,'').trim();const k=`${x.date}|${x.out.toFixed(2)}|${x.name.toLowerCase()}`;seenN[k]=(seenN[k]||0)+1;x.id=hash(k+'|'+seenN[k])}L.push(...l.filter(x=>!L.some(y=>y.id===x.id)))}
+ $('st-file').value='';if(!L.length){$('st-err').textContent=bad||'Nothing to add in that file.';return}
+ const today=day(iso(new Date())),c={old:0,dup:0,typed:0,inn:0},by=new Map(),pays=[],hand=S.spends.filter(x=>!x.name);
+ for(const x of L){const n=day(x.date);if(n<today-90||n>today+3){c.old++;continue}
+  if(x.out<0){const j=kind==='bank'&&jobFor(x);if(j){if(S.pays.some(p=>p.id===x.id||Math.abs(day(p.date)-n)<=3&&Math.abs(num(p.amt)+x.out)<.01))c.dup++;else pays.push({...x,job:j.id})}else c.inn++;continue}
+  if(S.spends.some(y=>y.id===x.id)){c.dup++;continue}
+  const i=hand.findIndex(y=>Math.abs(num(y.amt)-x.out)<.01&&Math.abs(day(y.date)-n)<=2);if(i>=0){hand.splice(i,1);c.typed++;continue}
+  const k=shop(x.name);if(!by.has(k))by.set(k,{k,L:[]});by.get(k).L.push(x)}
+ const G=[...by.values()];for(const g of G){g.b=g.was=guess(g);g.t=sum(g.L,x=>x.out)}G.sort((a,b)=>b.t-a.t);ST={G,pays,c,bad};drawST()}
+function drawST(){const on=!!ST;$('st-pick').hidden=on;$('st-review').hidden=!on;if(!on)return;const{G,pays,c}=ST;
+ const opt=[['?','Other spending']].concat(S.buckets.map(b=>[b.id,esc(b.name||'Unnamed')]),[['bill','A bill I already added'],['newbill','A new bill. Add it to my bills'],['skip','Don\'t count this']]);
+ const row=(g,i)=>`<div class="sg"><b>${esc(nice(g.k))}</b><b>${$$(g.t)}</b><small>${g.L.length===1?new Date(g.L[0].date+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric'}):g.L.length+' purchases'}. ${esc(g.L[0].name.slice(0,60))}</small><label>What was it?<select data-st="${i}">${opt.map(([v,t])=>`<option value="${v}"${v===(g.b||'?')?' selected':''}>${t}</option>`).join('')}</select></label></div>`;
+ const sec=(h,f)=>{const l=G.map((g,i)=>[g,i]).filter(([g])=>f(g.was));return l.length?`<h3>${h}</h3>${l.map(([g,i])=>row(g,i)).join('')}`:''};
+ $('st-rows').innerHTML=sec('Not sure about these',w=>w==='?'||w==='')+sec('Your spending',w=>S.buckets.some(b=>b.id===w))+sec('Bills',w=>w==='bill'||w==='newbill')+sec('Not counted',w=>w==='skip')+(pays.length?`<h3>Paycheques</h3>${pays.map((x,i)=>`<div class="sg"><b>${esc(S.jobs.find(j=>j.id===x.job)?.name||'Job')}</b><b>${$$(-x.out)}</b><small>${esc(x.date)}. ${esc(x.name.slice(0,60))}</small><label class="chk"><input type="checkbox" data-sp="${i}"${x.no?'':' checked'}> Add to my paycheques</label></div>`).join('')}`:'');
+ const sk=[c.dup&&`${c.dup} already added`,c.typed&&`${c.typed} you typed in yourself`,c.inn&&`${c.inn} where money came in`,c.old&&`${c.old} more than 90 days old`].filter(Boolean);$('st-out').textContent=(sk.length?`Left out: ${sk.join(', ')}. `:'')+(ST.bad||'');sumST()}
+function sumST(){const c=ST.G.filter(g=>!['skip','bill','newbill'].includes(g.b)),n=sum(c,g=>g.L.length);$('st-sum').innerHTML=ST.G.length||ST.pays.length?`Check that these look right, then tap Add. It counts <b>${$$(sum(c,g=>g.t))}</b> as spending.`:'Nothing new in this file. You\'re up to date.';$('st-add').textContent=ST.G.length||ST.pays.length?`Add ${n} ${n===1?'purchase':'purchases'}`:'Done'}
+$('st-file').onchange=e=>{const f=[...e.target.files];if(!f.length)return;if(example){toast('Tap Use my own numbers first');e.target.value='';return}openFiles(f)};
+$('st-cancel').onclick=()=>{ST=null;drawST();scrollTo(0,0)};
+$('st-add').onclick=()=>{const old=JSON.stringify(S);let n=0,nb=0;
+ for(const g of ST.G){if(g.b!=='?'||g.b!==g.was){const v=g.b==='newbill'?'bill':g.b==='?'?'':g.b,k=S.shops.find(x=>x.name===g.k);if(k)k.b=v;else S.shops.push({id:hash('shop'+g.k),name:g.k,b:v})}
+  if(g.b==='newbill'){const l=[...g.L].sort((a,b)=>b.date.localeCompare(a.date))[0],name=nice(g.k);if(S.bills.length<100){S.bills.push({id:l.id,...T.bills,name,amt:l.out.toFixed(2),kind:kindOf(name),due:roll(step1(l.date,'month',1),'month',iso(new Date()))});nb++}continue}
+  if(g.b==='skip'||g.b==='bill')continue;for(const x of g.L){S.spends.push({id:x.id,date:x.date,amt:x.out.toFixed(2),name:nice(g.k),b:g.b==='?'?'':g.b});n++}}
+ for(const x of ST.pays)if(!x.no&&S.pays.length<MAXT)S.pays.push({id:x.id,date:x.date,amt:(-x.out).toFixed(2),job:x.job});
+ S.shops=S.shops.slice(-400);const lim=day(iso(new Date()))-100;S.spends=S.spends.filter(x=>!(day(x.date)<lim)).sort((a,b)=>a.date.localeCompare(b.date)).slice(-MAXT);S.up=iso(new Date());ST=null;drawST();draw();changed();location.hash='plan';
+ toast(`Added ${n} ${n===1?'purchase':'purchases'}${nb?` and ${nb} new ${nb===1?'bill':'bills'}`:''}`,()=>{const o=norm(JSON.parse(old));o.rev=S.rev;S=o;draw();changed()})};
+addEventListener('change',e=>{const d=e.target.dataset;if(!ST)return;if(d.st){ST.G[d.st].b=e.target.value;sumST()}else if(d.sp)ST.pays[d.sp].no=!e.target.checked});
+// ---- Standalone version: everything stays on this device ----
+const BK='money-plan-backup-day',today0=()=>iso(new Date()),getBK=()=>{try{return localStorage.getItem(BK)||''}catch{return''}},setBK=t=>{try{localStorage.setItem(BK,t)}catch{}};
+const homeApp=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,isApple=/iPad|iPhone|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+function drawSolo(){const real=example?mine:S,has=hasData(real||norm({}));$('inst').hidden=homeApp||!isApple;$('inst-h').textContent=has?'You\'re in Safari. The app on your home screen keeps its own plan, so use that one.':'Do this first, before you type anything:';
+ let d=getBK();if(has&&!d){d='start:'+today0();setBK(d)}const t=d.replace('start:',''),ago=day(today0())-day(t);$('bkn').hidden=!has||example||!(ago>=14);$('bkn-t').textContent=d.startsWith('start:')?'You haven\'t saved a backup yet. If something happens to this device, a backup file gets your plan back.':`Your last backup was ${ago} days ago. Time to save a new one.`;
+ $('bkwhen').textContent=!d||d.startsWith('start:')?'No backup saved yet.':`Last backup: ${ago<=0?'today':ago===1?'yesterday':ago+' days ago'}.`}
+async function saveFile(){const t=JSON.stringify(example?mine:S),name=`money-plan-${today0()}.txt`,f=new File([t],name,{type:'text/plain'});
+ if(navigator.canShare?.({files:[f]})&&isApple){try{await navigator.share({files:[f]})}catch(e){if(e?.name!=='AbortError')toast('That didn\'t work. Try again');return}}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+ setBK(today0());drawSolo();toast('Backup saved')}
+addEventListener('click',e=>{if(e.target.closest('[data-bkfile]'))saveFile()});
+$('bkfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('bk').value=f.size<5e6?await f.text():'';$('bkload').onclick();$('bk').value=''};
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+const V=['afford','statement','summary','jobs-page','my-bills','plan','more','tips','payday','progress','goals','debt','savings','household','words','setup'];
+function show(){const h=location.hash.slice(1),v=V.includes(h)?h:'summary';for(const x of V)$('v-'+x).classList.toggle('on',x===v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(v==='statement'?'plan':['tips','payday'].includes(v)?'jobs-page':v==='afford'?'summary':['summary','jobs-page','my-bills','plan','setup'].includes(v)?v:'more')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='setup')drawSetup();scrollTo(0,0)}
+addEventListener('hashchange',show);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({example,S:example?S:null,tip:$('tip-amt').value,W,step,jn:$('jb-name').value,ja:$('jb-amt').value,bn:$('bl-name').value,ba:$('bl-amt').value,bp:$('bl-per').value,bd:$('bl-due').value,pa:pdSet?$('pd-amt').value:'',pj:$('pd-job').value,pd:pdDate?$('pd-date').value:'',sa:$('sp-amt').value,td:dateSet?$('tip-date').value:''}));
+const start=d=>{if(d?.example&&!example){mine=S;S=norm(d.S);example=true}if(d?.W){W=d.W;step=d.step|0}draw();if(d?.jn)$('jb-name').value=d.jn;if(d?.ja)$('jb-amt').value=d.ja;if(d?.pj&&d.pj!=='tips')$('pd-job').value=d.pj;if(d?.pd){pdDate=true;$('pd-date').value=d.pd}if(d?.pa){pdSet=true;$('pd-amt').value=d.pa;calc()}if(d?.bn)$('bl-name').value=d.bn;if(d?.ba)$('bl-amt').value=d.ba;if(d?.bd)$('bl-due').value=d.bd;if(d?.bp)$('bl-per').value=d.bp;if(d?.tip)$('tip-amt').value=d.tip;if(d?.sa)$('sp-amt').value=d.sa;if(d?.td){dateSet=true;$('tip-date').value=d.td}show();if(window.claude?.use)connect();else{noAcc=true;drawHome()}};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
