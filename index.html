@@ -70,6 +70,7 @@ main{padding-bottom:130px!important}.note{border:2px solid var(--hot);border-rad
 .job{padding:16px 0;border-top:1px solid var(--line)}.job .acts{margin-top:10px}.job .acts a{min-height:44px}
 .month{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px 32px;align-items:center}
 body.new #v-summary>*:not(#hello):not(#inst){display:none}body:not(.new) #hello{display:none}
+.st3{list-style:none;counter-reset:n;padding:0;display:grid;gap:12px}.st3 li{counter-increment:n;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px}.st3 li::before{content:counter(n);grid-row:1/3;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:19px}.st3 b{font-size:19px;line-height:1.25}#sofar:empty{display:none}
 #hello,.card{background:var(--sea);border-radius:14px;padding:clamp(20px,5vw,40px)}#hello>*+*,.card>*+*{margin-top:14px}.acts{display:flex;flex-wrap:wrap;gap:10px}
 .qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end;max-width:560px}.qs .w{grid-column:1/-1}.qs input,.qs select{min-height:52px;font-size:18px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.three>div{border-top:4px solid var(--ink);padding-top:10px}
@@ -103,7 +104,9 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 <section id="v-summary">
 <div class="note" id="inst" hidden><p><b id="inst-h"></b></p><ol><li>Tap the Share button in Safari. It's a square with an arrow pointing up.</li><li>Tap Add to Home Screen, then Add.</li><li>Close Safari and open Money plan from your home screen.</li></ol></div>
 <div class="note" id="bkn" hidden><p id="bkn-t"></p><button data-bkfile="1">Save a backup file</button></div>
-<div id="hello"><h2>Hi! Let's set up your money plan</h2><p style="max-width:52ch">Answer a few easy questions, one at a time. Guesses are fine. Start with your jobs, then your bills. The app works out the rest.</p><div class="acts"><button class="go" data-go="setup">Start</button><button id="exbtn2">Show me an example</button></div></div>
+<div id="hello"><h2>Set up your budget</h2><p style="max-width:52ch">Answer a few questions and the app works out how much you can spend each week. It takes a few minutes, and guesses are fine.</p>
+<ol class="st3"><li><b>Your pay</b>Each job, and your tips if you get them</li><li><b>Your bills</b>Rent, phone and anything else you pay</li><li><b>Your weekly budget</b>The app splits it into needs, wants and savings</li></ol>
+<p id="sofar" style="font-weight:600"></p><div class="acts"><button class="go" data-go="setup">Set up my budget</button><button id="exbtn2">Show me an example</button></div></div>
 <div class="top"><div><h2 id="sm-h">Left to spend this week</h2><div class="big" id="sm-wk"></div><p id="sm-note"></p></div>
 <div class="quick"><a href="#payday">I got paid</a><a href="#tips">I made tips</a><a href="#plan">I spent money</a><a href="#my-bills">Add a bill</a><a href="#afford" style="grid-column:1/-1">Can I afford it?</a></div></div>
 <div class="upd" hidden><p></p><button data-upd="1">Update my weekly spending</button></div>
@@ -114,7 +117,7 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 <div><h3>Saved</h3><p class="mid" id="sm-sav"></p><p><a href="#goals">See my goals</a></p><h3 style="margin-top:20px">Owed</h3><p class="mid" id="sm-owe"></p><p><a href="#debt">See what I owe</a></p></div></div>
 <div id="sm-fair"></div>
 <p id="next"></p>
-<p style="margin-top:36px"><button class="wipe" id="wipe2">Clear all</button></p>
+<p style="margin-top:36px"><button data-go="setup" style="margin-right:8px">Change my budget</button> <button class="wipe" id="wipe2">Clear all</button></p>
 </section>
 
 <section id="v-jobs-page">
@@ -195,7 +198,7 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 <section id="v-more">
 <h2>More</h2>
 <div class="lks"><a class="lk" href="#progress"><b>How am I doing?</b><span>Your savings, what you owe and your next step</span></a><a class="lk" href="#goals"><b>What I'm saving for</b><span>Your emergency money and your goals</span></a><a class="lk" href="#debt"><b>What I owe</b><span>When you'll be debt-free</span></a><a class="lk" href="#savings"><b>How much should I save?</b><span>A realistic amount, and when you'd reach each goal</span></a><a class="lk" href="#household"><b>My household</b><span>Add a person and manage money together</span></a><a class="lk" href="#words"><b>What do these words mean?</b><span>Money words in plain English</span></a></div>
-<div class="acts"><button data-go="setup">Answer the questions again</button><button id="wipe" class="wipe">Clear all</button></div>
+<div class="acts"><button data-go="setup">Change my budget</button><button id="wipe" class="wipe">Clear all</button></div>
 <h3 style="margin-top:28px">Back up my plan</h3><p class="hint">Your plan is only on this device. Save a backup file every couple of weeks, and before you get a new one. It has all your numbers in it, so keep it somewhere private.</p>
 <p style="margin:12px 0"><button data-bkfile="1">Save a backup file</button></p>
 <label>Bring back a backup file<input id="bkfile" type="file" accept=".txt,.json,text/plain,application/json"></label>
@@ -593,6 +596,8 @@ let AF={};function calc(){
  $('sm-h').textContent=$('wkh').textContent;$('sm-wk').textContent=$('wk').textContent;$('sm-note').textContent=wb?`You've spent ${$$(sp)} of ${$$(wb)} this week.`:'Set your weekly amounts on the Spend page.';
  $('sm-bk').innerHTML=bs.filter(x=>num(x.b.amt)||x.u).map(x=>{const a=num(x.b.amt),o=x.l<-.005;return`<div class="wkb ${x.b.kind==='want'?'w':''} ${o?'over':''}"><b>${esc(bn(x))}</b><span>${o?`${$$(-x.l)} over your ${$$(a)}`:`${$$(x.u)} of ${$$(a)}`}</span><div class="meter"><i style="width:${a?Math.min(100,x.u/a*100):100}%"></i></div></div>`}).join('')||'<p>Set your weekly amounts on the Spend page.</p>';
  {const nl=sum(bs.filter(x=>x.b.kind==='need'),x=>Math.max(0,x.l));AF={ok:inc>0&&wb>0,short:left<-.5?-left:0,nl,fun:Math.max(0,Math.min(wl-nl,sum(bs.filter(x=>x.b.kind==='want'),x=>x.l))),wk:daily*12/52,due:sum(due,x=>num(x[0].amt)),known:np.known,by:np.date,miss:miss.length}}
+ // Until there is pay and a weekly amount, the first page only shows how to set up the budget.
+ {const nw=!example&&!AF.ok,A=[[S.jobs.length,'job'],[S.bills.length,'bill']].filter(x=>x[0]).map(([n,t])=>`${n} ${t}${n>1?'s':''}`);document.body.classList.toggle('new',nw);document.querySelector('nav a').textContent=nw?'Set up':'Summary';$('sofar').textContent=A.length?`You've already added ${A.join(' and ')}. We'll fill that in for you.`:''}
  $('sm-rt').textContent=`The ${tn}/${tw}/${ts} rule says to use ${tn}% of your pay for needs, ${tw}% for wants and ${ts}% for savings. The line on each bar is that target.`;
  $('sm-rule').innerHTML=inc?[['Needs',used[0],tn,''],['Wants',used[1],tw,'w'],['Savings and extra on debt',used[2],ts,'s']].map(([l,v,t,c])=>{const q=v/inc*100,g=inc*t/100,d=Math.round(v-g);return`<div class="rl ${c}"><p><b>${l}</b><b>${$$(v)}, ${Math.round(q)}%</b></p><div><i style="width:${Math.min(100,q)}%"></i><u style="left:calc(${t}% - 2px)"></u></div><span>${c==='s'?(d<-inc*.01?`${$$(-d)} a month short of the target.`:'On target. Nice work.'):d>inc*.01?`${$$(d)} a month over the target.`:`Within the target of ${$$(g)}.`}</span></div>`}).join('')+(free>=1?`<p style="margin-top:8px">${$$(free)} a month isn't planned yet. That's your safety room.</p>`:''):'<p>Add your jobs to see your split.</p>';
  const li=(a,b,c)=>`<li><span>${esc(a)}${b?`<small>${esc(b)}</small>`:''}</span><b>${c}</b></li>`;
@@ -620,7 +625,7 @@ let AF={};function calc(){
  $('paysum').innerHTML=pm.length||tm.length?`<div><h3>Made this month</h3><p class="mid">${$$(pt+tt2)}</p><p>${$$(pt)} from ${pm.length} ${pm.length===1?'paycheque':'paycheques'} and ${$$(tt2)} in tips.</p></div>`:'';
  $('split').innerHTML=pa&&out?(left<0?'<p style="margin-bottom:12px"><b>Your bills cost more than you make right now, so this won\'t cover everything.</b></p>':'')+'<ol class="do">'+['Bills','Spending','Savings','Now and then','Debt','Free'].map(n=>parts.find(x=>x[0]===n)).filter(x=>x[1]>0).map(([l,v])=>`<li><b>${$$(v)}</b><span>${esc(SAY[l])}</span></li>`).join('')+'</ol>':`<p>${out?isT?'No tips added in the last 7 days.':'Add your paycheque and this will tell you what to do with it.':'Answer the setup questions first, and this will tell you what to do with your pay.'}</p>`;
  drawChart();drawSavings({inc,need,bills,irr,daily,want,mins,save,ex});
- $('extext').textContent="These are made-up example numbers. Changes here aren't saved.";$('exbtn').textContent='Use my own numbers';$('ex').style.display=example?'flex':'none';document.body.classList.toggle('new',!example&&!hasData(S))}
+ $('extext').textContent="These are made-up example numbers. Changes here aren't saved.";$('exbtn').textContent='Use my own numbers';$('ex').style.display=example?'flex':'none'}
 
 function drawChart(){const H=[...S.hist].filter(h=>/^\d{4}-\d\d$/.test(h.m)).sort((a,b)=>a.m.localeCompare(b.m)).slice(-12),svg=$('chart'),l=H.at(-1),f=H[0];svg.style.display=H.length>1?'block':'none';
  if(!l){$('progtext').textContent='Add your savings and debt balances. Once a month, update them and your line will grow from here.';return}
