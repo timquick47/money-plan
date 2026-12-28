@@ -90,14 +90,14 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px}.ck input{width
 ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 #toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:460px;display:none;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px}
 #toast button{border-color:currentColor}
-@media(max-width:680px){.top,.two,.month,.three{grid-template-columns:minmax(0,1fr)}
+@media(max-width:680px){nav{flex-wrap:wrap;overflow:visible}.top,.two,.month,.three{grid-template-columns:minmax(0,1fr)}
 .r-bills,.r-jobs,.r-goals,.r-debts,.r-irr,.r-spends,.r-pays,.r-buckets{grid-template-columns:repeat(2,minmax(0,1fr))}.row:not(.r-tips)>:first-child{grid-column:1/-1}.r-tips{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}.r-jobs .x,.r-irr .x,.r-spends .x,.r-pays .x,.r-buckets .x{grid-column:1/-1}.logform{grid-template-columns:repeat(2,minmax(0,1fr))}.logform button{grid-column:1/-1}
 .row .x{justify-self:start}
 #route{grid-template-columns:1fr}#route li{padding:0 0 20px 38px}#route li::before{top:10px;bottom:-10px;left:9px;right:auto;width:5px;height:auto}#route li:last-child::before{display:none}
 .bar{grid-template-columns:7.2em minmax(0,1fr) 4.8em}}
 </style></head><body>
 <div class="sea"><header><div class="in"><h1>My money plan</h1><span id="status" role="status">Saved on this device</span></div></header>
-<nav class="in" aria-label="Sections"><a href="#summary">Summary</a><a href="#jobs-page">Jobs</a><a href="#my-bills">Bills</a><a href="#plan">Spend</a><a href="#more">More</a></nav></div>
+<nav class="in" aria-label="Sections"><a href="#summary">Summary</a><a href="#jobs-page">Jobs</a><a href="#my-bills">Bills</a><a href="#plan">Spend</a><a href="#goals">Savings</a><a href="#debt">Debt</a><a href="#more">More</a></nav></div>
 <main class="in">
 <div id="ex"><span id="extext"></span><button id="exbtn"></button></div>
 
@@ -109,6 +109,7 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 <p id="sofar" style="font-weight:600"></p><div class="acts"><button class="go" data-go="setup">Set up my budget</button><button id="exbtn2">Show me an example</button></div></div>
 <div class="top"><div><h2 id="sm-h">Left to spend this week</h2><div class="big" id="sm-wk"></div><p id="sm-note"></p></div>
 <div class="quick"><a href="#payday">I got paid</a><a href="#tips">I made tips</a><a href="#plan">I spent money</a><a href="#my-bills">Add a bill</a><a href="#afford" style="grid-column:1/-1">Can I afford it?</a></div></div>
+<form id="twform" class="logform"><h2 style="font-size:24px">My typical week for tips</h2><p id="tw-p"></p><label>Tips on a usual shift<input id="tw-night" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><label>Shifts a week<input id="tw-shifts" type="number" inputmode="decimal" min="0" max="14" step="any"></label><button class="go">Save my tips</button><p id="tw-real" hidden><button type="button" id="tw-use" style="background:var(--bg)"></button></p></form>
 <div class="upd" hidden><p></p><button data-upd="1">Update my weekly spending</button></div>
 <div class="two"><div><h3>This week's spending</h3><div id="sm-bk" style="margin-top:8px"></div></div>
 <div><h3>Bills coming up</h3><p class="mid" id="sm-due"></p><ol class="do sm" id="sm-bills"></ol></div></div>
@@ -197,7 +198,7 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 
 <section id="v-more">
 <h2>More</h2>
-<div class="lks"><a class="lk" href="#progress"><b>How am I doing?</b><span>Your savings, what you owe and your next step</span></a><a class="lk" href="#goals"><b>What I'm saving for</b><span>Your emergency money and your goals</span></a><a class="lk" href="#debt"><b>What I owe</b><span>When you'll be debt-free</span></a><a class="lk" href="#savings"><b>How much should I save?</b><span>A realistic amount, and when you'd reach each goal</span></a><a class="lk" href="#household"><b>My household</b><span>Add a person and manage money together</span></a><a class="lk" href="#words"><b>What do these words mean?</b><span>Money words in plain English</span></a></div>
+<div class="lks"><a class="lk" href="#household"><b>My household</b><span>Add a person and manage money together</span></a><a class="lk" href="#words"><b>What do these words mean?</b><span>Money words in plain English</span></a></div>
 <div class="acts"><button data-go="setup">Change my budget</button><button id="wipe" class="wipe">Clear all</button></div>
 <h3 style="margin-top:28px">Back up my plan</h3><p class="hint">Your plan is only on this device. Save a backup file every couple of weeks, and before you get a new one. It has all your numbers in it, so keep it somewhere private.</p>
 <p style="margin:12px 0"><button data-bkfile="1">Save a backup file</button></p>
@@ -209,7 +210,7 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 <p class="hint">This is a planning tool, not professional financial advice.</p>
 </section>
 
-<section id="v-progress"><p class="back"><a href="#more">‹ Back to More</a></p>
+<section id="v-progress"><p class="back"><a href="#goals">‹ Back to Savings</a></p>
 <h2>How am I doing?</h2>
 <p id="progtext"></p>
 <svg id="chart" role="img" aria-label="What you owe and what you've saved, by month"></svg>
@@ -219,8 +220,9 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 </details>
 </section>
 
-<section id="v-goals"><p class="back"><a href="#more">‹ Back to More</a></p>
-<h2>Savings goals</h2>
+<section id="v-goals">
+<h2>Savings</h2>
+<div class="lks"><a class="lk" href="#savings"><b>How much should I save?</b><span>A realistic amount, and when you'd reach each goal</span></a><a class="lk" href="#progress"><b>How am I doing?</b><span>Your savings, what you owe and your next step</span></a></div>
 <h3>Emergency money</h3>
 <div class="pay"><label>Saved so far<input id="cu-saved" type="number" inputmode="decimal" min="0" step="any"></label><label>Adding each month<input id="cu-monthly" type="number" inputmode="decimal" min="0" step="any"></label></div>
 <div id="cuout"></div>
@@ -235,8 +237,8 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 <p><button class="clr" data-clear="goals" data-t="Clear my savings and goals">Clear my savings and goals</button></p>
 </section>
 
-<section id="v-debt"><p class="back"><a href="#more">‹ Back to More</a></p>
-<h2>Paying off debt</h2>
+<section id="v-debt">
+<h2>Debt</h2>
 <div id="debts"></div><button data-add="debts">Add a debt</button>
 <div class="pay"><label>Extra you can pay each month<input id="extra" type="number" inputmode="decimal" min="0" step="any"></label></div>
 <div id="debtout"></div>
@@ -273,7 +275,7 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 
 <section id="v-setup"><form class="card" id="setup"><p id="su-n" class="hint" style="color:inherit"></p><h2 id="su-h"></h2><p id="su-p" style="max-width:58ch"></p><div id="su-b"></div><div class="acts"><button type="button" id="su-back">Back</button><button class="go" id="su-next">Next</button></div></form></section>
 
-<section id="v-savings"><p class="back"><a href="#more">‹ Back to More</a></p>
+<section id="v-savings"><p class="back"><a href="#goals">‹ Back to Savings</a></p>
 <div class="top"><div><h2>What you can realistically put away</h2><div class="big" id="sv-amt"></div><p id="sv-note"></p></div><div id="sv-split"></div></div>
 <p id="sv-now"></p>
 <p><button class="go" id="sv-use">Use these amounts in my plan</button></p>
@@ -324,7 +326,7 @@ const gasOf=w=>{const cars=+w.cars||1;return w.gasm==='none'?0:w.gasm==='own'&&S
 const cnt=(v,d)=>v===undefined||v===''||isNaN(+v)?d:Math.min(20,Math.max(0,Math.round(+v)));
 const heads=z=>z.a+z.t+z.k,grocery=z=>{const n=heads(z);return Math.round((z.a*ON.a+z.t*ON.t+z.k*ON.k)*(n<=1?1.2:n===2?1.1:n===3?1.05:n===4?1:.95)/5)*5};
 const homeText=z=>[[z.a,'adult','adults'],[z.t,'teen','teens'],[z.k,'child','children']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n===1?a:b}`).join(', ').replace(/, ([^,]*)$/,' and $1')||'nobody yet';
-const norm=o=>{o=o&&typeof o==='object'?o:{};const s={v:1,epoch:3,rev:o.rev|0,stamp:String(o.stamp||''),extra:o.extra??'',up:String(o.up??'').slice(0,10),rule:!o.rule?.p?{p:'',s:0,c:1}:o.rule.c?{p:RULES.includes(o.rule.p)?o.rule.p:'50/30/20',s:Math.min(100,num(o.rule.s)),c:1}:{p:'50/30/20',s:20,c:1},setup:{food:['all','some','none'].includes(o.setup?.food)?o.setup.food:'all',drive:o.setup?.drive==='no'?'no':'yes',cars:['0','1','2','3'].includes(o.setup?.cars)?o.setup.cars:o.setup?.drive==='no'?'0':'1',home:o.setup?.home==='kids'?'kids':'',gro:o.setup?.gro??'',gasw:o.setup?.gasw??'',gasm:['own','drive','avg','none'].includes(o.setup?.gasm)?o.setup.gasm:o.setup?.drive==='no'?'none':'own',size:{a:cnt(o.setup?.size?.a,Math.max(1,Array.isArray(o.people)?o.people.length:1)),t:cnt(o.setup?.size?.t,0),k:cnt(o.setup?.size?.k,0)},rule:o.rule?.c&&RULES.includes(o.setup?.rule)?o.setup.rule:'50/30/20',old:!!(o.setup?.old||o.rule?.p&&!o.rule.c),inc:num(o.setup?.inc),bills:num(o.setup?.bills)},trim:['10','20','30','50'].includes(String(o.trim))?String(o.trim):'0',pot:o.pot??'',tip:{share:['100','80','60','0'].includes(String(o.tip?.share))?String(o.tip.share):'80',tax:o.tip?.tax??'25',night:o.tip?.night??'',shifts:o.tip?.shifts??'',who:String(o.tip?.who??'')},cushion:{saved:o.cushion?.saved??'',monthly:o.cushion?.monthly??''}};
+const norm=o=>{o=o&&typeof o==='object'?o:{};const s={v:1,epoch:3,rev:o.rev|0,stamp:String(o.stamp||''),extra:o.extra??'',up:String(o.up??'').slice(0,10),rule:!o.rule?.p?{p:'',s:0,c:1}:o.rule.c?{p:RULES.includes(o.rule.p)?o.rule.p:'50/30/20',s:Math.min(100,num(o.rule.s)),c:1}:{p:'50/30/20',s:20,c:1},setup:{food:['all','some','none'].includes(o.setup?.food)?o.setup.food:'all',drive:o.setup?.drive==='no'?'no':'yes',cars:['0','1','2','3'].includes(o.setup?.cars)?o.setup.cars:o.setup?.drive==='no'?'0':'1',home:o.setup?.home==='kids'?'kids':'',gro:o.setup?.gro??'',gasw:o.setup?.gasw??'',gasm:['own','drive','avg','none'].includes(o.setup?.gasm)?o.setup.gasm:o.setup?.drive==='no'?'none':'own',size:{a:cnt(o.setup?.size?.a,Math.max(1,Array.isArray(o.people)?o.people.length:1)),t:cnt(o.setup?.size?.t,0),k:cnt(o.setup?.size?.k,0)},rule:o.rule?.c&&RULES.includes(o.setup?.rule)?o.setup.rule:'50/30/20',old:!!(o.setup?.old||o.rule?.p&&!o.rule.c),inc:num(o.setup?.inc),bills:num(o.setup?.bills)},trim:['10','20','30','50'].includes(String(o.trim))?String(o.trim):'0',pot:o.pot??'',tip:{share:['100','80','60','0'].includes(String(o.tip?.share))?String(o.tip.share):'80',tax:o.tip?.tax??'25',night:o.tip?.night??'',shifts:o.tip?.shifts??'',own:o.tip?.own==='1'?'1':'',who:String(o.tip?.who??'')},cushion:{saved:o.cushion?.saved??'',monthly:o.cushion?.monthly??''}};
  for(const k in T)s[k]=(Array.isArray(o[k])?o[k]:[]).slice(0,k==='tips'||k==='spends'||k==='pays'?MAXT:k==='hist'?240:k==='shops'?400:100).map(r=>{const n={id:typeof r?.id==="string"&&/^\w+$/.test(r.id)?r.id:uid()};for(const f in T[k])n[f]=typeof T[k][f]==='boolean'?!!r?.[f]:String(r?.[f]??T[k][f]).slice(0,80);return n});
  if(!Array.isArray(o.jobs))s.jobs=num(o.pay?.amt)?[{id:'job1',...T.jobs,name:'Main job',amt:String(o.pay.amt),freq:FQ[o.pay?.freq]?o.pay.freq:'biweekly'}]:[];
  if(!Array.isArray(o.buckets)){const B=[['Eating out','want',/^(eating|restaurant|takeout|coffee)/i],['Entertainment','want',/^(entertain|fun$)/i],['Shopping','want',/^(shopping|clothes)/i],['Groceries','need',/^(grocer|food$)/i],['Gas','need',/^(gas|fuel)$/i]].map(([name,kind,re],i)=>({id:'bucket'+i,name,kind,re,v:0}));
@@ -524,7 +526,7 @@ function drawSavings(v){
  let h=li('One month of needs',num(S.cushion.saved)>=v.need+v.mins?'Done':at(p.at.one),'Your first emergency money.')+li('Three months of needs',num(S.cushion.saved)>=(v.need+v.mins)*3?'Done':at(p.at.three),'Your full emergency money.');
  if(p.hadDebt)h+=li('Debt-free',at(p.at.debt),'Including the minimum payments you already make.');
  for(const g of p.goals){const late=g.done-Math.max(1,g.n);h+=li(nm(g.g),at(g.done),g.n===null?'No date set. Add one under What I\'m saving for to see if it\'s realistic.':g.n<0?'The date you set has passed. Pick a new one under What I\'m saving for.':!g.done?'Not realistic by the date you set.':late<=0?`On time. You wanted it by ${when(g.n)}.`:`${mo(late)} later than you wanted (${when(g.n)}).`)}
- if(!S.goals.length)h+='<p class="hint">Add goals under What I\'m saving for to see dates for them here.</p>';
+ if(!S.goals.length)h+='<p class="hint">Add goals on the Savings page to see dates for them here.</p>';
  if(!onTime(p)){let a=0;for(let x=25;x<=3000;x+=25)if(onTime(realistic(room,v.need,x,cap))){a=x;break}
   const w=v.daily-cut;h+=`<p id="sv-gap"><b>${a?`To hit every date, you'd need about ${$$(a)} more a month.`:'Those dates aren\'t realistic right now.'}</b> ${!a?'Move the dates back or lower the targets.':a<=w*.3?'Trimming your fun spending a little could cover it.':a<=w?'That\'s a big cut to your fun spending, so a later date or a smaller target may be easier to stick with.':'That\'s more than all of your fun spending, so move a date back, lower a target or bring in more.'}</p>`}
  $('sv-when').innerHTML=h;
@@ -542,13 +544,16 @@ const jobPay=j=>payOf(j)*FQ[j.freq],EVERY={weekly:'every week',biweekly:'every 2
 const paysOf=j=>{const n=day(iso(new Date()));return S.pays.filter(x=>x.job===j.id&&num(x.amt)&&day(x.date)<=n&&day(x.date)>n-200&&!(j.since&&x.date<j.since)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6)};
 const payOf=j=>{const L=paysOf(j);return L.length>=3||!num(j.amt)&&L.length?sum(L,x=>num(x.amt))/L.length:num(j.amt)};
 function tipCalc(){const now=day(iso(new Date())),L=S.tips.filter(t=>num(t.amt)&&day(t.date)<=now),first=Math.min(...L.map(t=>day(t.date))),from=Math.max(now-83,first),W=L.filter(t=>day(t.date)>=from);
- const real=L.length>=5&&now-first>=27&&W.length>0,avg=real?sum(W,t=>num(t.amt))/(now-from+1)*365/12:num(S.tip.night)*Math.min(14,num(S.tip.shifts))*52/12,tax=Math.min(60,num(S.tip.tax))/100,share=num(S.tip.share)/100;
- return{L,real,avg,tax,share,plan:avg*share*(1-tax)}}
-function drawTips(t){const y=iso(new Date()),yr=t.L.filter(x=>x.date.slice(0,4)===y.slice(0,4)),mon=yr.filter(x=>x.date.slice(0,7)===y.slice(0,7)),ys=sum(yr,x=>num(x.amt)),pc=Math.round(t.tax*100);
+ const enough=L.length>=5&&now-first>=27&&W.length>0,mean=enough?sum(W,t=>num(t.amt))/(now-from+1)*7:0,real=enough&&!(S.tip.own&&num(S.tip.night)&&num(S.tip.shifts)),avg=real?sum(W,t=>num(t.amt))/(now-from+1)*365/12:num(S.tip.night)*Math.min(14,num(S.tip.shifts))*52/12,tax=Math.min(60,num(S.tip.tax))/100,share=num(S.tip.share)/100;
+ return{L,real,enough,mean,avg,tax,share,plan:avg*share*(1-tax)}}
+let twOn=false;function drawTips(t){const y=iso(new Date()),yr=t.L.filter(x=>x.date.slice(0,4)===y.slice(0,4)),mon=yr.filter(x=>x.date.slice(0,7)===y.slice(0,7)),ys=sum(yr,x=>num(x.amt)),pc=Math.round(t.tax*100);
  $('tipsum').innerHTML=`<div><h3>This month</h3><p class="mid">${$$(sum(mon,x=>num(x.amt)))}</p><p>${mon.length} ${mon.length===1?'shift':'shifts'}. ${t.avg?`${t.real?'You average':'Your guess is'} about ${$$(t.avg)} a month.`:'Add a best guess below to use tips in your plan.'}</p></div><div><h3>Set aside for ${y.slice(0,4)} tax</h3><p class="mid">${$$(ys*t.tax)}</p><p>That's ${pc}% of the ${$$(ys)} in tips you've logged this year.</p></div>`;
  const l=[...t.L].sort((a,b)=>b.date.localeCompare(a.date))[0];
  $('lasttip').textContent=l?`Last shift, ${new Date(l.date+'T12:00').toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'})}: ${$$(num(l.amt))}. Move ${$$(num(l.amt)*t.tax)} to your tax savings.`:'After midnight? Shifts added before 5 am are dated the night before.';
  $('estbox').hidden=t.real;
+ const wk=num(S.tip.night)*Math.min(14,num(S.tip.shifts));$('tw-p').textContent=t.real?`Your plan uses your real average from the shifts you've logged, about ${$$(t.mean)} a week. Save a typical week here if you'd rather use that.`:wk?`That's about ${$$(wk)} a week. To be safe, your plan counts on ${$$(t.plan*12/52)} of it${t.tax?', after setting some aside for tax':''}.`:'If you make tips, put in what a normal week looks like. A guess is fine.';
+ $('tw-real').hidden=!(t.enough&&!t.real);$('tw-use').textContent=`Use my real average instead, ${$$(t.mean)} a week`;
+ if(!twOn)for(const[k,v]of[['tw-night',S.tip.night],['tw-shifts',S.tip.shifts]])if($(k).value!==String(v))$(k).value=v;
  const D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((n,i)=>{const a=t.L.filter(x=>new Date(x.date+'T12:00').getDay()===i);return[n,a.length?sum(a,x=>num(x.amt))/a.length:0,a.length]}).filter(d=>d[2]),mx=Math.max(1,...D.map(d=>d[1]));
  $('tipdays').innerHTML=t.L.length>=5?`<h3 style="margin-bottom:8px">Average shift by day</h3>${D.map(([n,v,c])=>`<div class="bar hot"><span>${n} (${c})</span><i style="width:${v/mx*100}%"></i><b>${$$(v)}</b></div>`).join('')}<p class="hint">The number beside each day is how many shifts you've logged.</p>`:''}
 let AF={};function calc(){
@@ -676,6 +681,13 @@ $('jobform').onsubmit=e=>{e.preventDefault();const name=$('jb-name').value.trim(
  if(S.jobs.length>=30){toast('The list is full');return}
  const row={id:uid(),...T.jobs,name,amt,freq:$('jb-freq').value,who:hh()?$('jb-who').value:''};S.jobs.push(row);$('jb-name').value=$('jb-amt').value='';draw();changed();toast(`Added ${name}`,()=>{S.jobs=S.jobs.filter(x=>x.id!==row.id);draw();changed()})};
 addEventListener('click',e=>{const a=e.target.closest('a[data-job]');if(a){$('pd-job').value=a.dataset.job;wasTips=false;calc()}});
+for(const i of['tw-night','tw-shifts'])$(i).addEventListener('input',()=>{twOn=true});
+$('twform').onsubmit=e=>{e.preventDefault();const n=$('tw-night').value,f=$('tw-shifts').value,old=JSON.stringify(S.tip);
+ if(num(n)&&!num(f)){toast('How many shifts do you work in a normal week?');$('tw-shifts').focus();return}
+ if(!num(n)&&num(f)){toast('How much do you make in tips on a usual shift?');$('tw-night').focus();return}
+ if(num(f)>14){toast('That\'s a lot of shifts. Enter 14 or fewer');$('tw-shifts').focus();return}
+ document.activeElement?.blur?.();twOn=false;Object.assign(S.tip,{night:n,shifts:f,own:num(n)?'1':''});draw();changed();toast(num(n)?`Saved. That's about ${$$(num(n)*num(f))} a week in tips`:'Your typical week for tips is empty now',()=>{S.tip=JSON.parse(old);draw();changed()})};
+$('tw-use').onclick=()=>{S.tip.own='';twOn=false;draw();changed();toast('Now using your real average',()=>{S.tip.own='1';draw();changed()})};
 $('billform').onsubmit=e=>{e.preventDefault();const name=$('bl-name').value.trim(),amt=$('bl-amt').value;
  if(!name){toast('Enter what the bill is for');$('bl-name').focus();return}
  if(!num(amt)){toast('Enter how much it is');$('bl-amt').focus();return}
@@ -874,7 +886,7 @@ $('bkfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const V=['afford','statement','summary','jobs-page','my-bills','plan','more','tips','payday','progress','goals','debt','savings','household','words','setup'];
-function show(){const h=location.hash.slice(1),v=V.includes(h)?h:'summary';for(const x of V)$('v-'+x).classList.toggle('on',x===v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(v==='statement'?'plan':['tips','payday'].includes(v)?'jobs-page':v==='afford'?'summary':['summary','jobs-page','my-bills','plan','setup'].includes(v)?v:'more')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='setup')drawSetup();scrollTo(0,0)}
+function show(){const h=location.hash.slice(1),v=V.includes(h)?h:'summary';for(const x of V)$('v-'+x).classList.toggle('on',x===v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(v==='statement'?'plan':['tips','payday'].includes(v)?'jobs-page':v==='afford'?'summary':['progress','savings'].includes(v)?'goals':['summary','jobs-page','my-bills','plan','goals','debt','setup'].includes(v)?v:'more')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='setup')drawSetup();scrollTo(0,0)}
 addEventListener('hashchange',show);
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({example,S:example?S:null,tip:$('tip-amt').value,W,step,jn:$('jb-name').value,ja:$('jb-amt').value,bn:$('bl-name').value,ba:$('bl-amt').value,bp:$('bl-per').value,bd:$('bl-due').value,pa:pdSet?$('pd-amt').value:'',pj:$('pd-job').value,pd:pdDate?$('pd-date').value:'',sa:$('sp-amt').value,td:dateSet?$('tip-date').value:''}));
