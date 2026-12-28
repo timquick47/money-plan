@@ -114,6 +114,7 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 <div><h3>Saved</h3><p class="mid" id="sm-sav"></p><p><a href="#goals">See my goals</a></p><h3 style="margin-top:20px">Owed</h3><p class="mid" id="sm-owe"></p><p><a href="#debt">See what I owe</a></p></div></div>
 <div id="sm-fair"></div>
 <p id="next"></p>
+<p style="margin-top:36px"><button class="wipe" id="wipe2">Clear all</button></p>
 </section>
 
 <section id="v-jobs-page">
@@ -194,7 +195,7 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 <section id="v-more">
 <h2>More</h2>
 <div class="lks"><a class="lk" href="#progress"><b>How am I doing?</b><span>Your savings, what you owe and your next step</span></a><a class="lk" href="#goals"><b>What I'm saving for</b><span>Your emergency money and your goals</span></a><a class="lk" href="#debt"><b>What I owe</b><span>When you'll be debt-free</span></a><a class="lk" href="#savings"><b>How much should I save?</b><span>A realistic amount, and when you'd reach each goal</span></a><a class="lk" href="#household"><b>My household</b><span>Add a person and manage money together</span></a><a class="lk" href="#words"><b>What do these words mean?</b><span>Money words in plain English</span></a></div>
-<div class="acts"><button data-go="setup">Answer the questions again</button><button id="wipe">Erase everything</button></div>
+<div class="acts"><button data-go="setup">Answer the questions again</button><button id="wipe" class="wipe">Clear all</button></div>
 <h3 style="margin-top:28px">Back up my plan</h3><p class="hint">Your plan is only on this device. Save a backup file every couple of weeks, and before you get a new one. It has all your numbers in it, so keep it somewhere private.</p>
 <p style="margin:12px 0"><button data-bkfile="1">Save a backup file</button></p>
 <label>Bring back a backup file<input id="bkfile" type="file" accept=".txt,.json,text/plain,application/json"></label>
@@ -679,8 +680,8 @@ $('billform').onsubmit=e=>{e.preventDefault();const name=$('bl-name').value.trim
  toast(`Added ${name}`,()=>{S.bills=S.bills.filter(x=>x.id!==row.id);draw();changed()})};
 $('tipmore').onclick=()=>{all=true;draw()};
 $('exbtn').onclick=()=>{if(example){example=false;S=mine||norm({});mine=null;location.hash='summary';setTimeout(settle,0)}else{mine=S;S=EX();example=true}pdSet=false;draw()};
-$('exbtn2').onclick=()=>$('exbtn').onclick();let sure=0;$('wipe').onclick=()=>{const b=$('wipe');if(!sure){b.textContent=home&&!example?'Tap again to erase it for everyone':'Tap again to erase everything';sure=setTimeout(()=>{sure=0;b.textContent='Erase everything'},5000);return}
- clearTimeout(sure);sure=0;b.textContent='Erase everything';if(example){$('exbtn').onclick();return}const old=S,n=norm({});n.rev=S.rev;S=n;W=null;step=0;draw();changed();location.hash='summary';toast('Everything is erased',()=>{old.rev=S.rev;S=old;draw();changed()})};
+$('exbtn2').onclick=()=>$('exbtn').onclick();for(const b of document.querySelectorAll('.wipe')){let sure=0;b.onclick=()=>{if(!sure){b.textContent=home&&!example?'Tap again to erase it for everyone':'Tap again to clear everything';sure=setTimeout(()=>{sure=0;b.textContent='Clear all'},5000);return}
+ clearTimeout(sure);sure=0;b.textContent='Clear all';if(example){$('exbtn').onclick();return}const old=S,n=norm({});n.rev=S.rev;S=n;W=null;step=0;draw();changed();location.hash='summary';toast('Everything is cleared',()=>{old.rev=S.rev;S=old;draw();changed()})}}
 // Setup: plain questions in, a full plan out.
 const FREQ=[['weekly','Every week'],['biweekly','Every 2 weeks'],['semi','Twice a month'],['monthly','Once a month']];
 // Extras are guessed from the name; she can switch any bill between Need and Want in the list.
