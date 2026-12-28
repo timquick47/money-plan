@@ -64,6 +64,9 @@ main{padding-bottom:130px!important}.note{border:2px solid var(--hot);border-rad
 .stb{display:inline-grid!important}.sg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}.sg b{overflow-wrap:anywhere}.sg small{color:var(--soft);font-size:14px;grid-column:1/-1}.sg label{grid-column:1/-1}#st-rows h3{margin-top:24px}
 .wkb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}.wkb .meter{grid-column:1/-1;height:10px;margin:4px 0 0}.wkb.w i{background:var(--brown)}.wkb.over span{color:var(--hot);font-weight:800}#af-out{font-size:18px}#af-out b{display:block;font-size:26px;line-height:1.2;margin-bottom:8px}.note{border:2px solid var(--hot);border-radius:12px;padding:16px}.note p{margin-bottom:10px;max-width:66ch}
 .heads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;max-width:520px}
+.ub button,.amts button{min-height:48px;background:var(--bg)}.ub b{font-weight:800;margin-left:4px}.log>.amts{grid-column:1/-1;margin:0}#sm-ub{grid-column:1/-1}#sm-ub p{margin-bottom:8px}#sm-ub .chips{margin:0}#usform{align-items:end;flex-wrap:wrap}
+.ck{display:grid;gap:22px;margin:18px 0 26px}.ck>div{border-top:4px solid var(--ink);padding-top:12px}.note a{color:inherit}
+.r-usual{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:center}.quick a,.acts a{display:grid;place-items:center;min-height:56px;padding:8px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:inherit;font-weight:600;text-decoration:none;text-align:center}
 .do.sm li{grid-template-columns:minmax(0,1fr) auto;padding:9px 0;font-size:16px}.do.sm b{font-size:18px}.do.sm small{display:block;font-size:14px;color:var(--soft)}
 .rl{padding:12px 0;border-top:1px solid var(--line)}.rl p{display:flex;justify-content:space-between;gap:12px;font-size:17px}.rl div{position:relative;height:20px;margin:6px 0;border-radius:4px;background:var(--line)}.rl i{display:block;height:100%;border-radius:4px;background:var(--ink)}.rl.w i{background:var(--brown)}.rl.s i{background:var(--hot)}.rl u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink)}
@@ -107,8 +110,9 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 <div id="hello"><h2>Set up your budget</h2><p style="max-width:52ch">Answer a few questions and the app works out how much you can spend each week. It takes a few minutes, and guesses are fine.</p>
 <ol class="st3"><li><b>Your pay</b>Each job, and your tips if you get them</li><li><b>Your bills</b>Rent, phone and anything else you pay</li><li><b>Your weekly budget</b>The app splits it into needs, wants and savings</li></ol>
 <p id="sofar" style="font-weight:600"></p><div class="acts"><button class="go" id="mk" data-upd="1" hidden>Work out my weekly budget</button><button class="go" id="ask" data-go="setup">Set up my budget</button><button id="exbtn2">Show me an example</button></div></div>
+<div class="note" id="ckcard" hidden><p><b>Your weekly check-in is ready</b></p><p>See how last week went, what's due and what to do next. It takes a minute.</p><p class="acts" style="margin:0"><a href="#checkin">Start my check-in</a></p></div>
 <div class="top"><div><h2 id="sm-h">Left to spend this week</h2><div class="big" id="sm-wk"></div><p id="sm-note"></p></div>
-<div class="quick"><a href="#payday">I got paid</a><a href="#tips">I made tips</a><a href="#plan">I spent money</a><a href="#my-bills">Add a bill</a><a href="#afford" style="grid-column:1/-1">Can I afford it?</a></div></div>
+<div class="quick"><a href="#payday">I got paid</a><a href="#tips">I made tips</a><a href="#plan">I spent money</a><a href="#my-bills">Add a bill</a><a href="#afford" style="grid-column:1/-1">Can I afford it?</a></div><div id="sm-ub" hidden><p>Just bought one of these? Tap it.</p><div class="chips ub" data-ub="1"></div></div></div>
 <form id="twform" class="logform"><h2 style="font-size:24px">My typical week for tips</h2><p id="tw-p"></p><label>Tips on a usual shift<input id="tw-night" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><label>Shifts a week<input id="tw-shifts" type="number" inputmode="decimal" min="0" max="14" step="any"></label><button class="go">Save my tips</button><p id="tw-real" hidden><button type="button" id="tw-use" style="background:var(--bg)"></button></p></form>
 <div class="upd" hidden><p></p><button data-upd="1">Update my weekly spending</button></div>
 <div class="two"><div><h3>This week's spending</h3><div id="sm-bk" style="margin-top:8px"></div></div>
@@ -129,6 +133,14 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 <details><summary>Change or remove a job</summary><div id="jobs"></div></details>
 </section>
 
+<section id="v-checkin"><p class="back"><a href="#summary">‹ Back to Summary</a></p>
+<h2>Your weekly check-in</h2>
+<div class="ck"><div><h3>Last week</h3><p class="mid" id="ck-t"></p><p id="ck-l"></p><p id="ck-in"></p></div>
+<div><h3>Bills due in the next 7 days</h3><p class="mid" id="ck-dt"></p><ol class="do sm" id="ck-d"></ol><p id="ck-m"></p></div>
+<div><h3>This week you can still spend</h3><p class="mid" id="ck-w"></p><p id="ck-wn"></p></div>
+<div><h3>One thing to do</h3><p id="ck-n"></p></div></div>
+<div class="acts"><button class="go" data-chk="1">I'm done for this week</button><a href="#plan">Add spending I missed</a></div>
+</section>
 <section id="v-afford"><p class="back"><a href="#summary">‹ Back to Summary</a></p>
 <form class="logform" id="afform"><h2>Can I afford it?</h2><label>How much is it?<input id="af-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><label>How much is in my account?<input id="af-cash" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><button class="go">Check</button><p class="hint" style="color:inherit">Your account amount is optional, but it helps. The app holds back money for bills that are due before your next payday.</p></form>
 <div id="af-out" role="status"></div>
@@ -136,7 +148,10 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 
 <section id="v-plan">
 <div class="top sea2"><div><h2 id="wkh">This week you can still spend</h2><div class="big" id="wk"></div><div class="meter"><i id="wkm"></i></div><p id="wknote"></p><p id="wkover" style="margin-top:8px;font-weight:600"></p></div>
-<form class="log" id="spform"><label>I just spent<input id="sp-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><p>What was it for? Tap one.</p><div id="bks"></div></form></div>
+<form class="log" id="spform"><label>I just spent<input id="sp-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><div class="chips amts" role="group" aria-label="Quick amounts"><button type="button" data-amt="5">$5</button><button type="button" data-amt="10">$10</button><button type="button" data-amt="20">$20</button><button type="button" data-amt="40">$40</button><button type="button" data-amt="60">$60</button><button type="button" data-amt="100">$100</button></div><p>What was it for? Tap one.</p><div id="bks"></div></form></div>
+<div id="ubox"><h3>Things I buy often</h3><p class="hint" id="unote"></p><div class="chips ub" data-ub="1"></div></div>
+<details id="uset"><summary>Save something I buy often</summary><div class="stack2"><form id="usform" class="pay"><label>What is it?<input id="us-name" type="text" maxlength="40" placeholder="Coffee"></label><label>Usual price<input id="us-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="$"></label><label>Counts as<select id="us-b"></select></label><button class="go">Save it</button></form>
+<div id="usual"></div></div></details>
 <p class="acts"><a href="#statement" class="stb">Add a bank or card statement</a></p><p class="hint" id="st-last"></p>
 <div id="pastbox"><h3>Past weeks</h3><ol class="do sm" id="past"></ol></div>
 <details><summary>Fix a mistake</summary><div id="spends"></div></details>
@@ -311,8 +326,9 @@ const T={
  goals:{name:'',target:'',saved:'',monthly:'',by:''},
  debts:{name:'',bal:'',rate:'',min:'',due:'',who:''},
  irr:{name:'',cost:'',every:'12'},
- spends:{date:'',amt:'',name:'',b:''},
+ spends:{date:'',amt:'',name:'',n:'',b:''},
  shops:{name:'',b:''},
+ usual:{name:'',amt:'',b:''},
  buckets:{name:'',amt:'',kind:'want'},
  hist:{m:'',d:'',s:''}};
 // Ontario starting points, by the week.
@@ -326,7 +342,7 @@ const gasOf=w=>{const cars=+w.cars||1;return w.gasm==='none'?0:w.gasm==='own'&&S
 const cnt=(v,d)=>v===undefined||v===''||isNaN(+v)?d:Math.min(20,Math.max(0,Math.round(+v)));
 const heads=z=>z.a+z.t+z.k,grocery=z=>{const n=heads(z);return Math.round((z.a*ON.a+z.t*ON.t+z.k*ON.k)*(n<=1?1.2:n===2?1.1:n===3?1.05:n===4?1:.95)/5)*5};
 const homeText=z=>[[z.a,'adult','adults'],[z.t,'teen','teens'],[z.k,'child','children']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n===1?a:b}`).join(', ').replace(/, ([^,]*)$/,' and $1')||'nobody yet';
-const norm=o=>{o=o&&typeof o==='object'?o:{};const s={v:1,epoch:3,rev:o.rev|0,stamp:String(o.stamp||''),extra:o.extra??'',up:String(o.up??'').slice(0,10),rule:!o.rule?.p?{p:'',s:0,c:1}:o.rule.c?{p:RULES.includes(o.rule.p)?o.rule.p:'50/30/20',s:Math.min(100,num(o.rule.s)),c:1}:{p:'50/30/20',s:20,c:1},setup:{food:['all','some','none'].includes(o.setup?.food)?o.setup.food:'all',drive:o.setup?.drive==='no'?'no':'yes',cars:['0','1','2','3'].includes(o.setup?.cars)?o.setup.cars:o.setup?.drive==='no'?'0':'1',home:o.setup?.home==='kids'?'kids':'',gro:o.setup?.gro??'',gasw:o.setup?.gasw??'',gasm:['own','drive','avg','none'].includes(o.setup?.gasm)?o.setup.gasm:o.setup?.drive==='no'?'none':'own',size:{a:cnt(o.setup?.size?.a,Math.max(1,Array.isArray(o.people)?o.people.length:1)),t:cnt(o.setup?.size?.t,0),k:cnt(o.setup?.size?.k,0)},rule:o.rule?.c&&RULES.includes(o.setup?.rule)?o.setup.rule:'50/30/20',old:!!(o.setup?.old||o.rule?.p&&!o.rule.c),inc:num(o.setup?.inc),bills:num(o.setup?.bills)},trim:['10','20','30','50'].includes(String(o.trim))?String(o.trim):'0',pot:o.pot??'',tip:{share:['100','80','60','0'].includes(String(o.tip?.share))?String(o.tip.share):'80',tax:o.tip?.tax??'25',night:o.tip?.night??'',shifts:o.tip?.shifts??'',own:o.tip?.own==='1'?'1':'',who:String(o.tip?.who??'')},cushion:{saved:o.cushion?.saved??'',monthly:o.cushion?.monthly??''}};
+const norm=o=>{o=o&&typeof o==='object'?o:{};const s={v:1,epoch:3,rev:o.rev|0,stamp:String(o.stamp||''),extra:o.extra??'',up:String(o.up??'').slice(0,10),chk:String(o.chk??'').slice(0,10),rule:!o.rule?.p?{p:'',s:0,c:1}:o.rule.c?{p:RULES.includes(o.rule.p)?o.rule.p:'50/30/20',s:Math.min(100,num(o.rule.s)),c:1}:{p:'50/30/20',s:20,c:1},setup:{food:['all','some','none'].includes(o.setup?.food)?o.setup.food:'all',drive:o.setup?.drive==='no'?'no':'yes',cars:['0','1','2','3'].includes(o.setup?.cars)?o.setup.cars:o.setup?.drive==='no'?'0':'1',home:o.setup?.home==='kids'?'kids':'',gro:o.setup?.gro??'',gasw:o.setup?.gasw??'',gasm:['own','drive','avg','none'].includes(o.setup?.gasm)?o.setup.gasm:o.setup?.drive==='no'?'none':'own',size:{a:cnt(o.setup?.size?.a,Math.max(1,Array.isArray(o.people)?o.people.length:1)),t:cnt(o.setup?.size?.t,0),k:cnt(o.setup?.size?.k,0)},rule:o.rule?.c&&RULES.includes(o.setup?.rule)?o.setup.rule:'50/30/20',old:!!(o.setup?.old||o.rule?.p&&!o.rule.c),inc:num(o.setup?.inc),bills:num(o.setup?.bills)},trim:['10','20','30','50'].includes(String(o.trim))?String(o.trim):'0',pot:o.pot??'',tip:{share:['100','80','60','0'].includes(String(o.tip?.share))?String(o.tip.share):'80',tax:o.tip?.tax??'25',night:o.tip?.night??'',shifts:o.tip?.shifts??'',own:o.tip?.own==='1'?'1':'',who:String(o.tip?.who??'')},cushion:{saved:o.cushion?.saved??'',monthly:o.cushion?.monthly??''}};
  for(const k in T)s[k]=(Array.isArray(o[k])?o[k]:[]).slice(0,k==='tips'||k==='spends'||k==='pays'?MAXT:k==='hist'?240:k==='shops'?400:100).map(r=>{const n={id:typeof r?.id==="string"&&/^\w+$/.test(r.id)?r.id:uid()};for(const f in T[k])n[f]=typeof T[k][f]==='boolean'?!!r?.[f]:String(r?.[f]??T[k][f]).slice(0,80);return n});
  if(!Array.isArray(o.jobs))s.jobs=num(o.pay?.amt)?[{id:'job1',...T.jobs,name:'Main job',amt:String(o.pay.amt),freq:FQ[o.pay?.freq]?o.pay.freq:'biweekly'}]:[];
  if(!Array.isArray(o.buckets)){const B=[['Eating out','want',/^(eating|restaurant|takeout|coffee)/i],['Entertainment','want',/^(entertain|fun$)/i],['Shopping','want',/^(shopping|clothes)/i],['Groceries','need',/^(grocer|food$)/i],['Gas','need',/^(gas|fuel)$/i]].map(([name,kind,re],i)=>({id:'bucket'+i,name,kind,re,v:0}));
@@ -348,6 +364,7 @@ const EX=()=>norm({rule:{p:'50/30/20',s:20,c:1},jobs:[{id:'exa',name:'Dental off
  irr:[{name:'Tires and car repairs',cost:900,every:12},{name:'Gifts',cost:480,every:12}],pot:240,
  buckets:[['ea','Eating out',45],['en','Entertainment',25],['sh','Shopping',25],['gr','Groceries',90,'need'],['ga','Gas',35,'need']].map(([id,name,amt,kind='want'])=>({id,name,amt,kind})),
  spends:[['ea',31],['en',18],['gr',64]].map(([b,amt])=>({date:shiftDay(),amt,b})),
+ usual:[['Coffee',4,'ea'],['Lunch out',16,'ea']].map(([name,amt,b])=>({name,amt,b})),
  hist:[[5,12600,300],[4,12150,650],[3,11600,1000],[2,11050,1450],[1,10450,1850],[0,9900,2240]].map(([n,d,s])=>({m:monthAgo(n),d,s}))});
 // Plans saved before epoch 3 were cleared at the owner's request.
 const fresh=o=>norm(o?.epoch===3?o:{});
@@ -456,7 +473,8 @@ const R={
  debts:r=>F('debts',r,'name','Debt',0)+F('debts',r,'bal','Balance')+F('debts',r,'rate','Interest %')+F('debts',r,'min','Monthly payment')+F('debts',r,'due','Next due date',2)+Q('debts',r,'who','Whose',whoOpts(1),'who')+X('debts',r),
  irr:r=>F('irr',r,'name','What for',0)+F('irr',r,'cost','Cost')+Q('irr',r,'every','How often',[['3','Every 3 months'],['6','Twice a year'],['12','Once a year'],['24','Every 2 years'],['48','Every 4 years']])+X('irr',r),
  pays:r=>Q('pays',r,'job','From',S.jobs.map(j=>[j.id,esc(j.name||'Unnamed job')]).concat(S.jobs.some(j=>j.id===r.job)?[]:[[r.job,'Other']]))+F('pays',r,'amt','Paycheque')+F('pays',r,'date','Payday',2)+X('pays',r),
- spends:r=>Q('spends',r,'b',r.name?esc(r.name):'For',S.buckets.map(b=>[b.id,esc(b.name||'Unnamed')]).concat(S.buckets.some(b=>b.id===r.b)?[]:[[r.b,'Other']]))+F('spends',r,'amt','Amount')+F('spends',r,'date','Date',2)+X('spends',r),
+ usual:r=>F('usual',r,'name','What is it?',0)+F('usual',r,'amt','Usual price')+Q('usual',r,'b','Counts as',S.buckets.map(b=>[b.id,esc(b.name||'Unnamed')]).concat(S.buckets.some(b=>b.id===r.b)?[]:[[r.b,'Other']]))+X('usual',r),
+ spends:r=>Q('spends',r,'b',r.name||r.n?esc(r.name||r.n):'For',S.buckets.map(b=>[b.id,esc(b.name||'Unnamed')]).concat(S.buckets.some(b=>b.id===r.b)?[]:[[r.b,'Other']]))+F('spends',r,'amt','Amount')+F('spends',r,'date','Date',2)+X('spends',r),
  buckets:r=>F('buckets',r,'name','What for',0)+F('buckets',r,'amt','Each week')+Q('buckets',r,'kind','Need or want',[['need','Need'],['want','Want']])+X('buckets',r)};
 let wasTips=false,pdSet=false,pdDate=false;const pdAmt=()=>{const v=$('pd-job').value,t=tipCalc(),n=day(shiftDay());$('pd-amt').value=v==='tips'?Math.round(sum(t.L.filter(x=>day(x.date)>n-7),x=>num(x.amt))*(1-t.tax))||'':''};
 let all=false,dateSet=false;
@@ -466,8 +484,10 @@ let asked=null,askT=0;const unask=()=>{clearTimeout(askT);if(asked){asked.textCo
 function clearOne(b){if(asked!==b){unask();asked=b;b.textContent='Tap again to clear';b.classList.add('sure');askT=setTimeout(unask,5000);return}
  unask();const old=JSON.stringify(S);CL[b.dataset.clear].do();draw();changed();toast('Cleared',()=>{const o=norm(JSON.parse(old));o.rev=S.rev;S=o;draw();changed()})}
 const groc=()=>S.buckets.find(x=>/grocer/i.test(x.name));
-const NONE={people:'It\'s just you right now.',pays:'No paycheques added yet.',jobs:'No jobs yet.',tips:'No shifts yet. Add your first one at the top after your next shift.',bills:'No bills yet. Start with rent, phone and insurance.',buckets:'Nothing here yet. Eating out and groceries are good ones to start with.',goals:'No goals yet. Pick one thing worth saving for.',debts:'No debts listed. If that\'s right, nice work.',irr:'Nothing here yet. Car repairs are a good one to start with.',spends:'Nothing logged this week.'};
+const NONE={people:'It\'s just you right now.',pays:'No paycheques added yet.',jobs:'No jobs yet.',tips:'No shifts yet. Add your first one at the top after your next shift.',bills:'No bills yet. Start with rent, phone and insurance.',buckets:'Nothing here yet. Eating out and groceries are good ones to start with.',goals:'No goals yet. Pick one thing worth saving for.',debts:'No debts listed. If that\'s right, nice work.',irr:'Nothing here yet. Car repairs are a good one to start with.',spends:'Nothing logged this week.',usual:'Nothing saved yet.'};
 const weekStart=()=>{const n=day(shiftDay());return n-(n+3)%7},thisWeek=x=>{const d=day(x.date),w=weekStart();return d>=w&&d<w+7};
+const cents=n=>n%1?'$'+n.toFixed(2):$$(n);
+const wkId=()=>new Date(weekStart()*864e5).toISOString().slice(0,10);
 function draw(){drawHome();queueMicrotask(drawSolo);
  for(const k in R)$(k).innerHTML=(k==='tips'?[...S.tips].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,all?MAXT:10):k==='pays'?[...S.pays].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20):k==='spends'?S.spends.filter(thisWeek).reverse():S[k]).map(r=>`<div class="row r-${k}">${R[k](r)}</div>`).join('')||`<p class="hint">${NONE[k]}</p>`;
  document.body.classList.toggle('hh',hh());for(const[id,sh]of[['jb-who',0],['tip-who',0],['est-who',0],['bl-who',1]]){const e=$(id),v=id==='est-who'?S.tip.who:e.value;e.innerHTML=whoOpts(sh).map(([a,b])=>`<option value="${a}">${b}</option>`).join('');e.value=v;if(e.selectedIndex<0)e.selectedIndex=0}
@@ -525,7 +545,7 @@ function drawSavings(v){
  const li=(t,x,n)=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${t}</h3><p>${n}</p></div><b class="mid" style="font-size:21px">${x}</b></div>`,at=n=>n?when(n):'Over 30 years';
  let h=li('One month of needs',num(S.cushion.saved)>=v.need+v.mins?'Done':at(p.at.one),'Your first emergency money.')+li('Three months of needs',num(S.cushion.saved)>=(v.need+v.mins)*3?'Done':at(p.at.three),'Your full emergency money.');
  if(p.hadDebt)h+=li('Debt-free',at(p.at.debt),'Including the minimum payments you already make.');
- for(const g of p.goals){const late=g.done-Math.max(1,g.n);h+=li(nm(g.g),at(g.done),g.n===null?'No date set. Add one under What I\'m saving for to see if it\'s realistic.':g.n<0?'The date you set has passed. Pick a new one under What I\'m saving for.':!g.done?'Not realistic by the date you set.':late<=0?`On time. You wanted it by ${when(g.n)}.`:`${mo(late)} later than you wanted (${when(g.n)}).`)}
+ for(const g of p.goals){const late=g.done-Math.max(1,g.n);h+=li(nm(g.g),at(g.done),g.n===null?'No date set. Add one on the Savings page to see if it\'s realistic.':g.n<0?'The date you set has passed. Pick a new one under What I\'m saving for.':!g.done?'Not realistic by the date you set.':late<=0?`On time. You wanted it by ${when(g.n)}.`:`${mo(late)} later than you wanted (${when(g.n)}).`)}
  if(!S.goals.length)h+='<p class="hint">Add goals on the Savings page to see dates for them here.</p>';
  if(!onTime(p)){let a=0;for(let x=25;x<=3000;x+=25)if(onTime(realistic(room,v.need,x,cap))){a=x;break}
   const w=v.daily-cut;h+=`<p id="sv-gap"><b>${a?`To hit every date, you'd need about ${$$(a)} more a month.`:'Those dates aren\'t realistic right now.'}</b> ${!a?'Move the dates back or lower the targets.':a<=w*.3?'Trimming your fun spending a little could cover it.':a<=w?'That\'s a big cut to your fun spending, so a later date or a smaller target may be easier to stick with.':'That\'s more than all of your fun spending, so move a date back, lower a target or bring in more.'}</p>`}
@@ -570,9 +590,9 @@ let AF={};function calc(){
  const at=steps.findIndex(s=>!s[1]);
  $('route').innerHTML=steps.map(([t,d],i)=>`<li class="${d?'done':i===at?'now':''}">${t}${d?' (done)':i===at?' (you are here)':''}</li>`).join('');
  const room=left>0?` You have ${$$(left)} a month free to help with this.`:'';
- $('next').textContent=!inc?'Next step: enter the paycheque from each job, then your bills.':!(bills+want)?'Next step: add your bills and spending so you can see what\'s really left.':at===0?`Next step: find ${$$(-left)} a month. Look at your wants first (${$$(want)} a month), then call about your phone, internet and insurance.`:at===1?`Next step: build your emergency money to ${$$(base)}. You're ${$$(base-cs)} away.${room} Keep making every debt payment while you do.`:at===2?`Next step: put extra money on ${high[0].name||'your highest-rate debt'} at ${num(high[0].rate)}%.${room} Paying it down saves you that rate, guaranteed.`:at===3?`Next step: grow your emergency money to ${$$(base*3)}. You're ${$$(base*3-cs)} away.${room}`:at===4?'Next step: set a goal and a monthly amount under What I\'m saving for.':'You\'re on track. Read the TFSA and FHSA notes under What I\'m saving for, and ask work if they match RRSP savings.';
+ $('next').textContent=!inc?'Next step: enter the paycheque from each job, then your bills.':!(bills+want)?'Next step: add your bills and spending so you can see what\'s really left.':at===0?`Next step: find ${$$(-left)} a month. Look at your wants first (${$$(want)} a month), then call about your phone, internet and insurance.`:at===1?`Next step: build your emergency money to ${$$(base)}. You're ${$$(base-cs)} away.${room}${owed.length?' Keep making every debt payment while you do.':''}`:at===2?`Next step: put extra money on ${high[0].name||'your highest-rate debt'} at ${num(high[0].rate)}%.${room} Paying it down saves you that rate, guaranteed.`:at===3?`Next step: grow your emergency money to ${$$(base*3)}. You're ${$$(base*3-cs)} away.${room}`:at===4?'Next step: set a goal and a monthly amount on the Savings page.':'You\'re on track. Read about TFSAs and FHSAs under More, in What do these words mean, and ask work if they match RRSP savings.';
  const pc=base?Math.min(100,cs/(base*3)*100):0,gap=base*3-cs;
- $('cuout').innerHTML=base?`<div class="meter"><i style="width:${pc}%"></i></div><p>Covers ${(cs/base).toFixed(1)} months of needs and debt payments. Three months is ${$$(base*3)}${gap<=0?', and you have it.':cm?`, which you'd reach in ${when(Math.ceil(gap/cm))}.`:'. Add a monthly amount to see a date.'}</p>`:'<p class="hint">Add your bills on the Spend page to see how long this would last.</p>';
+ $('cuout').innerHTML=base?`<div class="meter"><i style="width:${pc}%"></i></div><p>Covers ${(cs/base).toFixed(1)} months of needs and debt payments. Three months is ${$$(base*3)}${gap<=0?', and you have it.':cm?`, which you'd reach in ${when(Math.ceil(gap/cm))}.`:'. Add a monthly amount to see a date.'}</p>`:'<p class="hint">Add your bills on the Bills page to see how long this would last.</p>';
  for(const g of S.goals){const t=num(g.target),s=num(g.saved),m=num(g.monthly),n=m?Math.ceil((t-s)/m):0;$('o-'+g.id).innerHTML=t?`<div class="meter"><i style="width:${Math.min(100,s/t*100)}%"></i></div>${s>=t?'You made it.':m?`${$$(t-s)} to go. You'd get there in ${when(n)} (${mo(n)}).`:`${$$(t-s)} to go. Add a monthly amount to see a date.`}`:'Add a target amount.'}
  const A=payoff(S.debts,ex,(a,b)=>b.r-a.r),B=payoff(S.debts,ex,(a,b)=>a.b-b.b),C=payoff(S.debts,0,(a,b)=>b.r-a.r),card=(h,p,r)=>`<div><h3>${h}</h3><p>${p}</p>${r?`<p class="mid">${when(r.n)}</p><p>${mo(r.n)}, ${$$(r.int)} in interest</p>`:'<p class="mid">Not at this pace</p><p>Payments are too low to clear it within 50 years. Raise the payment or the extra.</p>'}</div>`;
  $('debtout').innerHTML=owed.length?`<div class="two">${card('Highest rate first','Costs the least.',A)}${card('Smallest balance first','Gives you quicker wins.',B)}</div>${A&&C&&ex&&C.int-A.int>=1?`<p style="margin-top:16px">Your extra ${$$(ex)} a month saves about ${$$(C.int-A.int)} in interest and ${mo(C.n-A.n)}.</p>`:''}`:'';
@@ -604,6 +624,20 @@ let AF={};function calc(){
  // Until there is pay and a weekly amount, the first page only shows how to set up the budget.
  {const nw=!example&&!AF.ok,A=[[S.jobs.length,'job'],[S.bills.length,'bill']].filter(x=>x[0]).map(([n,t])=>`${n} ${t}${n>1?'s':''}`);document.body.classList.toggle('new',nw);document.querySelector('nav a').textContent=nw?'Set up':'Summary';$('sofar').textContent=A.length?`You've already added ${A.join(' and ')}. ${inc>0?'Add the rest of your jobs and bills first if you have more, then tap the button.':'We\'ll fill that in for you.'}`:'';
   $('mk').hidden=!(inc>0);$('ask').textContent=inc>0?'Ask me the questions instead':'Set up my budget';$('ask').classList.toggle('go',!(inc>0))}
+ // Weekly check-in: last week, bills ahead and one next step. The card shows once a week, after her first full week.
+ {const a=w0-7,inWk=x=>{const d=day(x.date);return d>=a&&d<w0},L=S.spends.filter(inWk),t=sum(L,x=>num(x.amt)),ov=S.buckets.map(b=>({b,o:sum(L.filter(x=>x.b===b.id),x=>num(x.amt))-num(b.amt)})).filter(x=>num(x.b.amt)&&x.o>.5).sort((x,y)=>y.o-x.o)[0],pay=sum(S.pays.filter(inWk),x=>num(x.amt)),tips=sum(S.tips.filter(inWk),x=>num(x.amt)),before=x=>day(x.date)<w0;
+  const due7=[],end=ago(-6);for(const b of all2){if(!num(b.amt))continue;let n=nextDue(b);for(let g=0;n&&n<=end&&g<8;g++){due7.push([b,n]);n=roll(b.due,b.per,iso(new Date(+n.slice(0,4),+n.slice(5,7)-1,+n.slice(8)+1)))}}due7.sort((x,y)=>x[1].localeCompare(y[1]));
+  $('ckcard').hidden=!(AF.ok&&(S.chk?day(S.chk)<w0:[S.spends,S.pays,S.tips].some(l=>l.some(before))));
+  $('ck-t').textContent=L.length?`You spent ${$$(t)}`:'No spending added';
+  $('ck-l').textContent=!L.length?'That\'s okay. Add anything you remember, or just start fresh today.':t>wb+.5?`That's ${$$(t-wb)} more than planned. It happens, and this week starts fresh.${ov?` ${bn(ov)} went over the most, by ${$$(ov.o)}.`:''}`:wb-t>=1?`That's ${$$(wb-t)} less than planned. Nice work. If you added everything, you could move some of it to savings.${ov?` Watch ${bn(ov)}. It went ${$$(ov.o)} over.`:''}`:'Right on plan. Nice work.';
+  $('ck-in').textContent=pay||tips?`You brought in ${$$(pay+tips)}${pay&&tips?`: ${$$(pay)} in pay and ${$$(tips)} in tips`:tips?' in tips':' in pay'}.${tips&&tp.tax?` Keep ${$$(tips*tp.tax)} of the tips aside for tax.`:''}`:'';
+  const at7=all2.some(b=>nextDue(b));$('ck-dt').textContent=due7.length?$$(sum(due7,x=>num(x[0].amt))):at7?'None due':'';$('ck-d').innerHTML=due7.map(([b,n])=>`<li><span>${esc(b.name||'No name')}<small>Due ${longDay(n)}</small></span><b>${$$(num(b.amt))}</b></li>`).join('');
+  $('ck-m').textContent=miss.length?`${miss.length===1?'One bill has':miss.length+' bills have'} no due date, so ${miss.length===1?'it isn\'t':'they aren\'t'} counted here.`:!all2.length?'You haven\'t added any bills.':'';
+  $('ck-w').textContent=wl<0?$$(0):$$(wl);$('ck-wn').textContent=wl<0?`You've already gone ${$$(-wl)} over. Try not to spend any more until Monday.`:`You've spent ${$$(sp)} of ${$$(wb)} since Monday.`;
+  const nx=$('next').textContent.replace(/^Next step: /,'');$('ck-n').textContent=miss.length&&left>=0?`Add the due date for ${miss[0].name.trim()||'your bill'} so it doesn't surprise you.`:nx.charAt(0).toUpperCase()+nx.slice(1);
+  const ub=S.usual.filter(u=>u.name.trim()&&num(u.amt)),uh=ub.map(u=>`<button type="button" data-usual="${u.id}">${esc(u.name)} <b>${cents(num(u.amt))}</b></button>`).join('');for(const e of document.querySelectorAll('[data-ub]'))e.innerHTML=uh;
+  $('sm-ub').hidden=!ub.length;$('unote').textContent=ub.length?'Tap one each time you buy it. That\'s all you have to do.':'Save things like coffee or lunch here. Then it\'s one tap each time you buy one.';
+  const uv=$('us-b').value;$('us-b').innerHTML=S.buckets.map(b=>`<option value="${b.id}">${esc(b.name||'Unnamed')}</option>`).join('')||'<option value="">Other</option>';if(S.buckets.some(b=>b.id===uv))$('us-b').value=uv}
  $('sm-rt').textContent=`The ${tn}/${tw}/${ts} rule says to use ${tn}% of your pay for needs, ${tw}% for wants and ${ts}% for savings. The line on each bar is that target.`;
  $('sm-rule').innerHTML=inc?[['Needs',used[0],tn,''],['Wants',used[1],tw,'w'],['Savings and extra on debt',used[2],ts,'s']].map(([l,v,t,c])=>{const q=v/inc*100,g=inc*t/100,d=Math.round(v-g);return`<div class="rl ${c}"><p><b>${l}</b><b>${$$(v)}, ${Math.round(q)}%</b></p><div><i style="width:${Math.min(100,q)}%"></i><u style="left:calc(${t}% - 2px)"></u></div><span>${c==='s'?(d<-inc*.01?`${$$(-d)} a month short of the target.`:'On target. Nice work.'):d>inc*.01?`${$$(d)} a month over the target.`:`Within the target of ${$$(g)}.`}</span></div>`}).join('')+(free>=1?`<p style="margin-top:8px">${$$(free)} a month isn't planned yet. That's your safety room.</p>`:''):'<p>Add your jobs to see your split.</p>';
  const li=(a,b,c)=>`<li><span>${esc(a)}${b?`<small>${esc(b)}</small>`:''}</span><b>${c}</b></li>`;
@@ -656,6 +690,9 @@ addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;con
  if(d.wdel){W.bills.splice(+d.wdel,1);drawSetup();return}
  if(d.upd){const old=S;W=prefill();const b=build();W=null;S=b.N;draw();changed();toast(b.over>0?'Updated. Your bills are more than your pay':`Updated. You can spend ${$$(b.week)} a week`,()=>{old.rev=S.rev;S=old;draw();changed()});return}
  if(d.spend){spend(d.spend);return}
+ if(d.amt){$('sp-amt').value=d.amt;return}
+ if(d.usual){const u=S.usual.find(x=>x.id===d.usual);if(u)spend(u.b,u);return}
+ if(d.chk){const old=S.chk;S.chk=wkId();draw();changed();location.hash='summary';toast('All done. See you next week',()=>{S.chk=old;draw();changed()});return}
  if(d.add){const r={id:uid(),...T[d.add]};S[d.add].push(r);draw();$(`${d.add}-${r.id}-name`).focus();changed()}
  if(d.del){const a=S[d.del],i=a.findIndex(x=>x.id===d.i),r=a[i];if(!r)return;a.splice(i,1);draw();changed();toast(`Removed ${r.name||'row'}`,()=>{S[d.del].splice(i,0,r);draw();changed()})}});
 $('tipform').onsubmit=e=>{e.preventDefault();const amt=$('tip-amt').value,date=dateSet&&$('tip-date').value||shiftDay();
@@ -663,9 +700,12 @@ $('tipform').onsubmit=e=>{e.preventDefault();const amt=$('tip-amt').value,date=d
  if(day(date)>day(iso(new Date()))){toast('That date hasn\'t happened yet');return}
  if(S.tips.length>=MAXT){toast('The log is full. Copy a backup at the bottom of the page, then remove some old shifts');return}
  const row={id:uid(),date,amt,who:hh()?$('tip-who').value:''};S.tips.push(row);$('tip-amt').value='';dateSet=false;draw();changed();toast(`Added ${$$(num(amt))}`,()=>{S.tips=S.tips.filter(x=>x.id!==row.id);draw();changed()})};
+$('usform').onsubmit=e=>{e.preventDefault();const name=$('us-name').value.trim(),amt=$('us-amt').value;if(!name){toast('What is it? Coffee, for example');$('us-name').focus();return}if(!num(amt)){toast('Enter what it usually costs');$('us-amt').focus();return}
+ if(S.usual.length>=12){toast('That\'s the most you can save. Remove one first');return}
+ const row={id:uid(),name,amt,b:$('us-b').value};S.usual.push(row);$('us-name').value=$('us-amt').value='';document.activeElement?.blur?.();draw();changed();toast(`Saved. Tap ${name} each time you buy it`,()=>{S.usual=S.usual.filter(x=>x.id!==row.id);draw();changed()})};
 $('spform').onsubmit=e=>{e.preventDefault();toast(num($('sp-amt').value)?'Now tap what it was for':'Enter how much you spent')};
-function spend(b){const amt=$('sp-amt').value,k=S.buckets.find(x=>x.id===b);if(!num(amt)){toast('Enter how much you spent first');$('sp-amt').focus();return}
- const row={id:uid(),date:shiftDay(),amt,name:'',b},old=day(shiftDay())-100;S.spends=S.spends.filter(x=>!(day(x.date)<old)).slice(1-MAXT);S.spends.push(row);$('sp-amt').value='';draw();changed();toast(`Added ${$$(num(amt))} to ${k?.name||'your spending'}`,()=>{S.spends=S.spends.filter(x=>x.id!==row.id);draw();changed()})}
+function spend(b,u){const amt=u?u.amt:$('sp-amt').value,k=S.buckets.find(x=>x.id===b);if(!num(amt)){toast('Enter how much you spent first');$('sp-amt').focus();return}
+ const row={id:uid(),date:shiftDay(),amt,name:'',n:u?u.name:'',b},old=day(shiftDay())-100;S.spends=S.spends.filter(x=>!(day(x.date)<old)).slice(1-MAXT);S.spends.push(row);if(!u)$('sp-amt').value='';draw();changed();toast(u?`Added ${u.name}, ${cents(num(amt))}`:`Added ${$$(num(amt))} to ${k?.name||'your spending'}`,()=>{S.spends=S.spends.filter(x=>x.id!==row.id);draw();changed()})}
 $('sv-use').onclick=()=>{if(!suggest)return;const old=JSON.stringify([S.cushion.monthly,S.extra,S.goals.map(g=>[g.id,g.monthly])]),put=(c,x,g)=>{S.cushion.monthly=c;S.extra=x;for(const[i,v]of g){const t=S.goals.find(y=>y.id===i);if(t)t.monthly=v}draw();changed()};
  put(String(suggest.c),String(suggest.d),suggest.g.map(([i,v])=>[i,String(v)]));toast(+S.trim?'Added to your plan. Lower your fun spending on the Spend page to match':'Added to your plan',()=>put(...JSON.parse(old)))};
 $('payform').onsubmit=e=>{e.preventDefault();const job=$('pd-job').value,amt=$('pd-amt').value,today=iso(new Date()),date=pdDate&&$('pd-date').value||today;if(job==='tips')return;
@@ -728,7 +768,7 @@ const I=(k,l,c='')=>`<label class="${c}">${l}<input id="su-${k}" data-w="${k}" t
 const wSize=()=>W.hh==='me'?{a:1,t:0,k:0}:{a:cnt(W.ad,1),t:cnt(W.te,0),k:cnt(W.ki,0)};
 const five=x=>x>=15?Math.floor(x/5)*5:Math.floor(x),lim=(x,a,b)=>Math.min(b,Math.max(a,x));
 function build(){
- const N=norm(JSON.parse(JSON.stringify(S))),keep=S;
+ const N=norm(JSON.parse(JSON.stringify(S))),keep=S;N.chk=N.chk||wkId();
  N.people=W.hh==='us'?W.people.map((x,i)=>({id:x.id,name:x.name.trim()||`Person ${i+1}`})):[];if(N.people.length<2)N.people=[];
  N.jobs=W.jobs.filter(x=>num(x.amt)).map((x,i)=>{const o=S.jobs.find(y=>y.id===x.id),v={id:x.id,name:x.name.trim()||`Job ${i+1}`,freq:x.freq,who:x.who,amt:x.amt,since:x.since||'',km:x.km,days:x.days};if(o&&x.amt===x.was)v.amt=o.amt;else if(o)v.since=iso(new Date());return v});N.tip.who=W.twho;
  N.tip.night=W.night;N.tip.shifts=W.shifts;const size=wSize(),cars=W.gasm==='none'?0:+W.cars||1;N.setup={food:W.food,drive:cars?'yes':'no',cars:String(cars),gasm:W.gasm,home:W.hh==='kids'?'kids':'',gro:W.gro,gasw:W.gasw,size,rule:W.rule,old:false,inc:0,bills:billTotal(N.bills)};N.cushion.saved=W.saved;
@@ -765,7 +805,7 @@ const QS=[
   +(W.gasm==='none'?'':SL('cars','How many cars?',[['1','1'],['2','2'],['3','3 or more']],'w'))+`<p class="w" id="su-gas" aria-live="polite">${gasText()}</p>`],
  ['Do you pay for groceries?',()=>`If you don\'t know what you spend, leave it blank. Healthy food for ${homeText(wSize())} costs about ${$$(grocery(wSize()))} a week in Ontario, so we\'ll start there.`,()=>SL('food','Groceries',[['all','Yes, all'],['some','About half'],['none','No']])+I('gro','Groceries each week')],
  ['Do you owe money on a credit card?','It\'s all in your credit card app. If you don\'t owe anything, tap Next. If you can\'t find something, leave it blank.',()=>I('card','How much you owe','w')+I('cardm','Payment each month')+I('cardr','Interest rate %')+DT('cardd','Next payment due','w')],
- ['Do you have a car loan or student loan?','If you have more than one, add the others later under What I owe.',()=>I('loan','How much you owe','w')+I('loanm','Payment each month')+I('loanr','Interest rate %')+DT('loand','Next payment due','w')],
+ ['Do you have a car loan or student loan?','If you have more than one, add the others later on the Debt page.',()=>I('loan','How much you owe','w')+I('loanm','Payment each month')+I('loanr','Interest rate %')+DT('loand','Next payment due','w')],
  ['How much do you have saved?','Count money you don\'t plan to spend soon.',()=>I('saved','Saved so far','w')],
  ['What would you love to save for?','Pick one thing, like a trip or first and last month\'s rent. Not sure? Tap Next.',()=>TX('gname','I want','w')+I('gamt','What it costs','w')]];
 function drawSetup(){if(!W)W=prefill();const q=QS[step],last=!q;$('su-back').textContent=step?'Back':'Cancel';$('su-next').textContent=last?'Use these numbers':step===QS.length-1?'Show my numbers':'Next';$('su-next').hidden=false;
@@ -886,8 +926,8 @@ addEventListener('click',e=>{if(e.target.closest('[data-bkfile]'))saveFile()});
 $('bkfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('bk').value=f.size<5e6?await f.text():'';$('bkload').onclick();$('bk').value=''};
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
-const V=['afford','statement','summary','jobs-page','my-bills','plan','more','tips','payday','progress','goals','debt','savings','household','words','setup'];
-function show(){const h=location.hash.slice(1),v=V.includes(h)?h:'summary';for(const x of V)$('v-'+x).classList.toggle('on',x===v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(v==='statement'?'plan':['tips','payday'].includes(v)?'jobs-page':v==='afford'?'summary':['progress','savings'].includes(v)?'goals':['summary','jobs-page','my-bills','plan','goals','debt','setup'].includes(v)?v:'more')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='setup')drawSetup();scrollTo(0,0)}
+const V=['afford','checkin','statement','summary','jobs-page','my-bills','plan','more','tips','payday','progress','goals','debt','savings','household','words','setup'];
+function show(){const h=location.hash.slice(1),v=V.includes(h)?h:'summary';for(const x of V)$('v-'+x).classList.toggle('on',x===v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(v==='statement'?'plan':['tips','payday'].includes(v)?'jobs-page':['afford','checkin'].includes(v)?'summary':['progress','savings'].includes(v)?'goals':['summary','jobs-page','my-bills','plan','goals','debt','setup'].includes(v)?v:'more')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='setup')drawSetup();scrollTo(0,0)}
 addEventListener('hashchange',show);
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({example,S:example?S:null,tip:$('tip-amt').value,W,step,jn:$('jb-name').value,ja:$('jb-amt').value,bn:$('bl-name').value,ba:$('bl-amt').value,bp:$('bl-per').value,bd:$('bl-due').value,pa:pdSet?$('pd-amt').value:'',pj:$('pd-job').value,pd:pdDate?$('pd-date').value:'',sa:$('sp-amt').value,td:dateSet?$('tip-date').value:''}));
