@@ -118,7 +118,7 @@ ul.list{padding-left:20px;max-width:68ch}ul.list li+li{margin-top:8px}
 .bar{grid-template-columns:7.2em minmax(0,1fr) 4.8em}}
 
 nav .ic{display:none}
-@media(max-width:680px){html{scroll-padding-bottom:110px}nav.in{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));background:var(--card);border-top:1px solid var(--line);max-width:none;overflow:visible}
+@media(max-width:680px){html{scroll-padding-bottom:110px}nav.in{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));background:var(--card);border-top:1px solid var(--line);max-width:none;overflow:visible}
 nav a.m2{display:none}nav a:not(.m2){display:grid;justify-items:center;align-content:center;gap:2px;min-height:56px;padding:4px 0;font-size:13px;line-height:1.2;border-radius:12px}nav .ic{display:block;width:24px;height:24px}nav a[aria-current],nav:has(a.m2[aria-current]) a[href="#more"]{background:var(--btn);font-weight:800}
 header .in{padding-block:14px}#toast{z-index:6;bottom:calc(78px + env(safe-area-inset-bottom))!important}section{padding-top:20px}main{padding-bottom:170px!important}}
 .q3{grid-template-columns:repeat(3,minmax(0,1fr))}#v-more .q3 a{background:var(--btn)}@media(min-width:681px){.mob{display:none!important}}
@@ -139,9 +139,12 @@ button:active,.quick a:active,.acts a:active{transform:scale(.98)}
 #prn{display:none}@media print{body.pb{background:#fff;color:#000;color-scheme:light}body.pb>*:not(#prn){display:none!important}body.pb #prn{display:block;font-size:12pt;color:#000}
 #prn h1{font-size:24pt}#prn p{display:flex;justify-content:space-between;margin:4pt 0 14pt}#prn table{width:100%;border-collapse:collapse}#prn th{text-align:left;font-size:10pt;border-bottom:1.5pt solid #000;padding:4pt 6pt 4pt 0}#prn td{border-bottom:.5pt solid #999;padding:7pt 6pt 7pt 0;vertical-align:top}#prn tr{break-inside:avoid}#prn small{display:block;font-size:9pt}#prn :is(td,th):is(:nth-child(2),:nth-child(3)){white-space:nowrap;padding-right:14pt}#prn :is(td,th):nth-child(4){text-align:right;white-space:nowrap;font-weight:700}#prn :is(td,th):nth-child(5){text-align:right;padding-right:0;width:44pt}#prn i{display:inline-block;width:13pt;height:13pt;border:1pt solid #000}}
 @page{size:letter;margin:.6in}
+.babar{display:flex;gap:2px;height:22px;border-radius:8px;overflow:hidden;background:var(--line);margin:16px 0 6px;max-width:640px}.babar i{display:block}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;max-width:640px}.ba span{font-size:19px;font-weight:600}.ba span i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px}.ba b{font-size:30px;line-height:1.1;font-weight:800}.ba small{grid-column:1/-1;font-size:15px;color:var(--soft)}.ba.tot{border:0;border-radius:12px;background:var(--btn);padding:16px;margin-top:16px}.ba.tot small{color:inherit}
+@media(max-width:360px){nav a:not(.m2){font-size:11.5px!important}}
 </style></head><body>
 <div class="sea"><header><div class="in"><h1>My money plan</h1><span id="status" role="status">Saved on this device</span></div></header>
-<nav class="in" aria-label="Sections"><a href="#summary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.500V20h5v-6h4v6h5V9.500"/></svg>Summary</a><a href="#jobs-page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg>Jobs</a><a href="#my-bills"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bills</a><a href="#plan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.500 8V7a3.500 3.500 0 0 1 7 0v1"/></svg>Spend</a><a href="#goals" class="m2">Savings</a><a href="#debt" class="m2">Debt</a><a href="#progress" class="m2">Charts</a><a href="#more"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</a></nav></div>
+<nav class="in" aria-label="Sections"><a href="#summary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.500V20h5v-6h4v6h5V9.500"/></svg>Summary</a><a href="#basics"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Basics</a><a href="#jobs-page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg>Jobs</a><a href="#my-bills"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bills</a><a href="#plan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.500 8V7a3.500 3.500 0 0 1 7 0v1"/></svg>Spend</a><a href="#goals" class="m2">Savings</a><a href="#debt" class="m2">Debt</a><a href="#progress" class="m2">Charts</a><a href="#more"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</a></nav></div>
 <main class="in">
 <div id="ex"><span id="extext"></span><button id="exbtn"></button></div>
 
@@ -172,6 +175,13 @@ button:active,.quick a:active,.acts a:active{transform:scale(.98)}
 </details>
 <p id="next"></p>
 <p style="margin-top:36px"><button class="wipe" id="wipe2">Clear all</button></p>
+</section>
+
+<section id="v-basics">
+<h2>The basics</h2>
+<p id="ba-none">Add your jobs first and your numbers show up here. <a href="#jobs-page">Add a job</a></p>
+<div id="ba-on" hidden><p>What an average month looks like.</p><div id="ba-bar" class="babar" aria-hidden="true"></div><div id="ba-rows"></div>
+<p class="hint" style="margin-top:18px">This is your plan for a whole month. For what's safe to spend right now, check the <a href="#summary">Summary</a> page. Your bank balance and the bills due before payday can make it lower.</p></div>
 </section>
 
 <section id="v-jobs-page">
@@ -836,6 +846,16 @@ let AF={};function calc(){
  const tp=tipCalc(),chq=sum(S.jobs,j=>payOf(j)*FQ[j.freq]),inc=chq+tp.plan,bill=k=>sum(S.bills.filter(b=>b.kind===k),b=>num(b.amt)*perM(b.per));
  const irr=sum(S.irr,x=>num(x.cost)/(+x.every||12)),bk=k=>sum(S.buckets.filter(b=>b.kind===k),b=>num(b.amt))*52/12,nb=bk('need'),bills=bill('need')+nb,need=bills+irr,daily=bk('want'),fixed=bill('fixed'),want=daily+fixed,owed=S.debts.filter(d=>num(d.bal)>0),mins=sum(owed,minOf),ex=owed.length?num(S.extra):0,cm=num(S.cushion.monthly);
  const save=cm+sum(S.goals.filter(g=>num(g.saved)<num(g.target)),g=>num(g.monthly)),left=inc-need-want-mins-ex-save;
+ // The basics: whole dollars that add up exactly, from the same numbers as the rest of the plan.
+ {const W=Math.round,I=W(inc),bl=W(bill('need')+fixed),de=W(mins),nd=W(nb),fn=W(daily),em=W(cm),ye=W(irr),xd=W(ex),go=W(save-cm),out=bl+de,sp=nd+fn,al=em+ye+xd+go,rest=I-out-sp-al,wkly=W(sum(S.buckets,b=>num(b.amt))),
+   list=L=>L.filter(x=>x[1]).map(([t,v])=>`${t} ${$$(v)}`).join(', '),cap=t=>t?t[0].toUpperCase()+t.slice(1)+'.':'',
+   R=[['You bring in',I,cap(list([['paycheques',W(chq)],['tips',I-W(chq)]])),'jobs-page',''],
+    ['You pay out',out,out?cap(list([['bills',bl],['debt payments',de]])):'No bills yet. Add them on the Bills page.','my-bills','--c2'],
+    ['You can spend',sp,sp?`About ${$$(wkly)} a week. ${cap(list([['groceries, gas and other needs',nd],['fun',fn]]))}`:'No weekly amounts yet. Set them on the Spend page.','plan','--c1'],
+    ['You set aside',al,al?`Money set aside so it's there when you need it. ${cap(list([['emergency money',em],['goals',go],['yearly costs like car repairs and gifts',ye],['extra on debt',xd]]))}`:'Nothing set aside yet. Pick an amount on the Savings page.','goals','--c3']];
+  $('ba-none').hidden=I>0;$('ba-on').hidden=!(I>0);
+  $('ba-rows').innerHTML=R.map(([t,v,n,h,c])=>`<a class="ba" href="#${h}"><span>${c?`<i style="background:var(${c})"></i>`:''}${t}</span><b>${$$(v)}</b><small>${n}</small></a>`).join('')+`<div class="ba tot"><span>${rest<0?'You\'re short':'You have unallocated'}</span><b>${$$(Math.abs(rest))}</b><small>${rest<0?'Your plan uses more than you bring in. Lower your fun spending first.':rest<1?'Every dollar in your plan has a job.':'This money isn\'t in your plan yet. You could put it toward savings or debt.'}</small></div>`;
+  const all=Math.max(I,out+sp+al)||1;$('ba-bar').innerHTML=[[out,'--c2'],[sp,'--c1'],[al,'--c3']].filter(x=>x[0]>0).map(([v,c])=>`<i style="width:${v/all*100}%;background:var(${c})"></i>`).join('')}
  drawTips(tp);$('incout').textContent=inc?`Paycheques bring in ${$$(chq)} a month${S.jobs.some(j=>!j.same&&paysOf(j).length>=3)?', based on the real ones you\'ve added':''}.`+(tp.avg?` The plan counts on ${$$(tp.plan)} in tips, which is ${Math.round(tp.share*100)}% of your ${tp.real?'average':'guess'} of ${$$(tp.avg)} after setting aside ${Math.round(tp.tax*100)}% for tax.`:''):'';
  $('lefth').textContent=left<0?'Short each month':'Left each month';$('left').textContent=$$(Math.abs(left));
  $('leftnote').textContent=!inc?'Add your paycheques below to begin.':left<0?'More is going out than coming in.':`From ${$$(inc)} a month, after everything below.`;
@@ -1358,8 +1378,8 @@ addEventListener('click',e=>{if(e.target.closest('[data-bkfile]'))saveFile()});
 $('bkfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>5e6){toast('That file is too big to be a backup from this app');return}$('bk').value=await f.text();$('bkload').onclick();$('bk').value=''};
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
-const V=['afford','checkin','statement','summary','jobs-page','my-bills','plan','more','tips','payday','progress','goals','debt','savings','household','words','setup'];
-function show(){const h=location.hash.slice(1),v=V.includes(h)?h:'summary';for(const x of V)$('v-'+x).classList.toggle('on',x===v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(v==='statement'?'plan':['tips','payday'].includes(v)?'jobs-page':['afford','checkin'].includes(v)?'summary':v==='savings'?'goals':['summary','jobs-page','my-bills','plan','goals','debt','progress','setup'].includes(v)?v:'more')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='setup')drawSetup();scrollTo(0,0)}
+const V=['afford','basics','checkin','statement','summary','jobs-page','my-bills','plan','more','tips','payday','progress','goals','debt','savings','household','words','setup'];
+function show(){const h=location.hash.slice(1),v=V.includes(h)?h:'summary';for(const x of V)$('v-'+x).classList.toggle('on',x===v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(v==='statement'?'plan':['tips','payday'].includes(v)?'jobs-page':['afford','checkin'].includes(v)?'summary':v==='savings'?'goals':['summary','basics','jobs-page','my-bills','plan','goals','debt','progress','setup'].includes(v)?v:'more')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='setup')drawSetup();scrollTo(0,0)}
 addEventListener('hashchange',show);
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({example,S:example?S:null,tip:$('tip-amt').value,W,step,jn:$('jb-name').value,ja:$('jb-amt').value,bn:$('bl-name').value,ba:$('bl-amt').value,bp:$('bl-per').value,bd:$('bl-due').value,pa:pdSet?$('pd-amt').value:'',pj:$('pd-job').value,pd:pdDate?$('pd-date').value:'',sa:$('sp-amt').value,td:dateSet?$('tip-date').value:''}));
