@@ -24,7 +24,7 @@ App: https://timquick47.github.io/money-plan/
 3. The publishable (anon) key is in `index.html`. It is public by design;
    row-level security is what keeps each plan private. Never add a
    service-role or secret key to this public repository.
-4. Sign-in methods: magic link (browser) and email + password (home-screen app).
+4. Sign-in methods: magic link (browser), email + password, and create account with password (home-screen app).
 
 ## First sign-in (preserves the phone plan)
 
@@ -60,3 +60,14 @@ are never stored by the app.
 Forgot the password? Use "Email me a sign-in link" in the browser,
 sign in with the link, then set a new password the same way.
 Do not share sign-in links: anyone with one can sign in as that account.
+
+## Create account with password
+
+Signed-out Sync card also offers "Create account with password"
+(`POST /auth/v1/signup?redirect_to=...`, email + password, min 8).
+If Supabase returns a session the app signs in immediately; if email
+confirmation is required it says to check email, then sign in with the
+password. Signing up with an email that already has an account does not
+create a second account: Supabase may return an obfuscated user with no
+identities and no session, and the app says the account may already
+exist and points to the browser sign-in link + set-password route.
