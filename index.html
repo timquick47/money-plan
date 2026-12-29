@@ -1032,6 +1032,8 @@ function dateOf(t,dm){t=String(t??'').trim().replace(/[T ]\d\d?:\d\d.*$/,'');let
  else if(m=t.match(/^([a-z]{3})[a-z]*\.? (\d\d?),? (\d{4})$/i)){mo=MON.indexOf(m[1].toLowerCase())+1;d=m[2];y=m[3]}else if(m=t.match(/^(\d\d?)[ -]([a-z]{3})[a-z]*\.?,?[ -](\d{4}|\d\d)$/i)){mo=MON.indexOf(m[2].toLowerCase())+1;d=m[1];y=m[3]}else return'';
  y=+y<100?2000+ +y:+y;if(!(+mo>=1&&+mo<=12&&+d>=1&&+d<=31&&y>1990&&y<2100))return'';return`${y}-${String(+mo).padStart(2,'0')}-${String(+d).padStart(2,'0')}`}
 const dayFirst=l=>l.some(t=>{const m=String(t).match(/^(\d\d?)[-\/.](\d\d?)[-\/.]\d{2,4}/);return m&&+m[1]>12});
+// Card lists show purchases as plain amounts and payments with a minus. Spot one even if Bank account was picked.
+const cardish=(plain,neg)=>plain.filter(x=>!/payroll|deposit|\bpay\b|paie|salary|wages|transfer|refund|interest|benefit|canada|cra\b|credit/i.test(x.name)).length>neg;
 // Gives [{date,name,out}]. out is above zero for money spent and below zero for money in.
 function readStatement(t,kind){t=t.replace(/^\ufeff/,'');
  if(/<STMTTRN>/i.test(t))return t.split(/<STMTTRN>/i).slice(1).map(x=>{const g=k=>(x.match(new RegExp('<'+k+'>([^<\\r\\n]*)','i'))?.[1]||'').trim().replace(/&amp;/g,'&');const n=g('NAME'),m=g('MEMO');return{date:dateOf(g('DTPOSTED').slice(0,8)),name:n&&m&&!m.includes(n)?n+' '+m:m||n,out:-money(g('TRNAMT'))}}).filter(x=>x.date&&x.out);
@@ -1046,7 +1048,7 @@ function readStatement(t,kind){t=t.replace(/^\ufeff/,'');
   const txt=C.filter(i=>i!==D&&!nums.includes(i)&&!R.some(r=>/\*{3}|^\d{12,}$/.test(r[i]||'')));N=txt.length?[txt.sort((a,b)=>sum(R,r=>(r[b]||'').length)-sum(R,r=>(r[a]||'').length))[0]]:[]}
  if(D<0||A<0&&O<0)return[];const dm=dayFirst(B.map(r=>r[D]));
  const L=B.map(r=>{const date=dateOf(r[D],dm),name=[...new Set(N.map(i=>r[i]).filter(Boolean))].join(' ');let out;if(O>=0){out=(Math.abs(money(r[O]))||0)-(Math.abs(money(r[I]))||0)}else{out=money(r[A]);if(K>=0)out=/^c/i.test(r[K])?-Math.abs(out):Math.abs(out)}return{date,name,out}}).filter(x=>x.date&&x.out);
- if(O<0&&K<0){const neg=L.filter(x=>x.out<0).length;if(kind==='bank'?neg>0||L.some(x=>/payroll|deposit/i.test(x.name)):neg>L.length/2)for(const x of L)x.out=-x.out}
+ if(O<0&&K<0){const neg=L.filter(x=>x.out<0).length;if(kind==='bank'?neg>0&&!cardish(L.filter(x=>x.out>0),neg)||!neg&&L.some(x=>/payroll|deposit/i.test(x.name)):neg>L.length/2)for(const x of L)x.out=-x.out}
  return L}
 const NOISE=/\b(pos|point of sale|purchase|interac|contactless|visa debit|debit|retail|idp|opos|fpos|preauthorized|pre-authorized|recurring|payment to|sq|tst|paypal|www|com|ca|on|ont|ontario|canada|inc|ltd|the)\b/gi;
 const shop=n=>{const c=n.replace(/[*#]/g,' ').replace(/\S*\d\S*/g,' ').replace(NOISE,' ').replace(/[^A-Za-z\u00c0-\u017f&' ]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();return(c||n.replace(/\d{5,}/g,'').trim().toLowerCase()||'no name').split(' ').slice(0,3).join(' ').slice(0,40)};
@@ -1101,7 +1103,7 @@ function picRows(words,kind,now){const W=words.filter(w=>w.t.trim()&&w.y1-w.y0>3
  const gap=(f,g)=>{const l=DL.map(i=>R[g(i)]?f(i):NaN).filter(x=>!isNaN(x)).sort((a,b)=>a-b);return l.length?l[l.length>>1]:1e9},snug=gap(i=>R[i].y0-R[i-1].y1,i=>i-1)<.6*gap(i=>R[i+1].y0-R[i].y1,i=>i+1);
  const under=A.length>0&&!firstUp&&snug&&A.slice(0,-1).every((x,k)=>x.date||after(k)!==undefined)&&A.some((x,k)=>after(k)!==undefined)&&(A.length>1||R[after(0)].y0-A[0].y1<(A[0].y1-A[0].y0)*1.2);
  A.forEach((x,k)=>{if(x.date)return;if(under){const i=after(k);if(i!==undefined){x.date=R[i].d[0];x.y1=Math.max(x.y1,R[i].y1)}}else{const i=DL.filter(i=>i<x.i).at(-1);if(i!==undefined)x.date=R[i].d[0]}});
- const usd=A.filter(x=>x.a.usd).length>A.length/2,neg=A.filter(x=>x.a.neg&&!x.a.cr).length,pos=A.some(x=>x.a.pos),bankNeg=neg>0&&(kind==='bank'||neg>A.length/2);
+ const usd=A.filter(x=>x.a.usd).length>A.length/2,neg=A.filter(x=>x.a.neg&&!x.a.cr).length,pos=A.some(x=>x.a.pos),bankNeg=neg>0&&(kind==='bank'&&!cardish(A.filter(x=>!x.a.neg&&!x.a.pos),neg)||neg>A.length/2);
  return A.filter(x=>!(bankNeg&&kind==='bank'&&!x.date&&!x.a.neg&&!x.a.pos&&!x.sign)).map(x=>{const a=x.a,s=x.sign||(a.cr||a.pos?-1:bankNeg?a.neg?1:-1:a.neg?-1:kind==='bank'&&/payroll|deposit|\bpay\b|e-?transfer (?:from|received)|refund/i.test(x.name)?-1:1);return{date:x.date,name:x.name,out:s*a.v,y0:x.y0,y1:x.y1,odd:usd&&!a.usd||a.v>=3000}})}
 let rdr;const loadRdr=()=>window.Tesseract?Promise.resolve():rdr||=new Promise((y,n)=>{const s=document.createElement('script');s.src=READER+'tesseract.min.js';s.onload=y;s.onerror=()=>{rdr=null;s.remove();n(new Error('load'))};document.head.append(s)});
 async function readPics(files){const say=t=>$('st-busy').textContent=t,kind=$('st-kind').value,rows=[];$('st-err').textContent='';let wk,bad='',twice=0,n=0;if(files.length>10){$('st-err').textContent='Pick up to 10 screenshots at a time.';return}$('st-pic').disabled=true;
