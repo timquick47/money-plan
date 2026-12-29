@@ -2,7 +2,7 @@
 <html lang="en-CA"><head><meta charset="utf-8">
 <title>My money plan</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fbwxysuietizihfhsiqo.supabase.co; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Money plan">
@@ -288,11 +288,6 @@ button:active,.quick a:active,.acts a:active{transform:scale(.98)}
 <div class="quick mob q3"><a href="#goals"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 7.500C17 5.500 14.800 5 12 5s-5 1-5 3.300C7 13 17 10.500 17 15.500 17 18 14.800 19 12 19s-5-.8-5-3"/></svg>Savings</a><a href="#debt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Debt</a><a href="#progress"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>Charts</a></div>
 <div class="lks"><a class="lk" href="#household"><b>My household</b><span>Add a person and manage money together</span></a><a class="lk" href="#words"><b>What do these words mean?</b><span>Money words in plain English</span></a></div>
 <div class="acts"><button id="wipe" class="wipe">Clear all</button></div>
-<h3 style="margin-top:28px">Sync my plan</h3><p class="hint" id="sy-note">Without signing in, your plan saves only on this device. Nobody else can see it. If you sign in with your email, your plan also saves to your own account, so your phone and computer see the same numbers. Only you can see your account's plan. Backups still work either way.</p>
-<form id="sy-form" class="bkf"><label>Email<input id="sy-email" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password<input id="sy-pass" type="password" autocomplete="current-password" placeholder="Your Money Plan password"></label><button type="button" class="go" id="sy-pass-go">Sign in with password</button><button type="button" id="sy-signup">Create account with password</button><p class="hint" style="margin:12px 0 8px">Using the app from your home screen? Sign in with your password here. A sign-in link opens your browser instead. No account yet? Create one with the email and password above, or use the sign-in link in your browser and set a password there.</p><button id="sy-send">Email me a sign-in link</button></form>
-<form id="sy-setpw-form" class="bkf" hidden><p class="hint" style="margin:12px 0 8px"><b>Set a password for the home-screen app.</b> Choose at least 8 characters. Then you can sign in with your email and this password in the home-screen app, where a sign-in link cannot reach.</p><label>New password<input id="sy-newpass" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"></label><button type="button" class="go" id="sy-setpw">Set password</button></form>
-<p class="hint" id="sy-status" role="status" style="margin-top:8px"></p>
-<p class="acts" style="margin-top:8px"><button id="sy-out" hidden>Sign out of sync</button></p>
 <h3 style="margin-top:28px">Back up my plan</h3><p class="hint">Your plan is only on this device. Save a backup file every couple of weeks, and before you get a new one. It has all your numbers in it, so keep it somewhere private.</p>
 <p style="margin:12px 0"><button data-bkfile="1">Save a backup file</button></p>
 <label>Bring back a backup file<input id="bkfile" type="file" accept=".txt,.json,text/plain,application/json"></label>
@@ -544,129 +539,13 @@ async function leaveHome(){if(!DB||!doc){toast('Connect to the internet first');
  catch{toast(NOEDIT)}}
 addEventListener('focusout',()=>setTimeout(()=>{if(home){settle();return}if(held&&!typing()){const h=held;held=null;if(!example)adopt(h)}},0));
 addEventListener('hashchange',()=>setTimeout(settle,0));
-// ---- Sync (Supabase) ----
-// The publishable/anon key is public by design; row-level security in
-// supabase.sql is what keeps each plan private. Never put a service-role
-// or secret key here: this file is in a public repository.
-const SB={url:'https://fbwxysuietizihfhsiqo.supabase.co',anon:'sb_publishable_Ufe52NqdDgrBzWzkOAb93g_9IlefevY',redirect:'https://timquick47.github.io/money-plan/'};
-const SYKEY='money-plan-sync-session';
-let syUser=null;
-const sySay=t=>{const e=$('sy-status');if(e)e.textContent=t};
-const sySession=()=>{try{return JSON.parse(localStorage.getItem(SYKEY))}catch{return null}};
-const sySave=s=>{try{s?localStorage.setItem(SYKEY,JSON.stringify(s)):localStorage.removeItem(SYKEY)}catch{}};
-async function syFetch(path,opts={},token){
- const r=await fetch(SB.url+path,{...opts,headers:{apikey:SB.anon,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(opts.headers||{})}});
- if(!r.ok){const e=new Error('sync '+r.status);e.body=await r.json().catch(()=>null);throw e}
- return r.status===204?null:r.json().catch(()=>null);
-}
-async function syToken(){
- let s=sySession();if(!s)return null;
- if(s.expires_at&&s.expires_at*1000>Date.now()+60000)return s;
- if(!s.refresh_token){sySave(null);return null}
- try{const n=await syFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.refresh_token})});
-  s={access_token:n.access_token,refresh_token:n.refresh_token,expires_at:n.expires_at,email:s.email};sySave(s);return s}
- catch{sySave(null);return null}
-}
-// Adapter matching the doc interface push()/remote() already use.
-// Only the signed-in user's own plan row is reachable; the old shared-home
-// paths stay dormant because their UI is hidden in this version.
-function syDB(userId){
- const row=async()=>{const s=await syToken();if(!s)throw new Error('signed out');
-  const rows=await syFetch('/rest/v1/money_plans?select=data,updated_at&user_id=eq.'+encodeURIComponent(userId),{},s.access_token);
-  return rows&&rows[0]?rows[0]:null};
- const snap=r=>({exists:!!r,metadata:{},data:()=>r?r.data:undefined});
- return{doc:path=>({
-  get:async()=>path.endsWith('/plan')?snap(await row()):snap(null),
-  set:async out=>{if(!path.endsWith('/plan'))throw new Error('unsupported');
-   const s=await syToken();if(!s)throw new Error('signed out');
-   await syFetch('/rest/v1/money_plans',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
-    body:JSON.stringify({user_id:userId,data:out,updated_at:new Date().toISOString()})},s.access_token)},
-  delete:async()=>{if(!path.endsWith('/plan'))return;
-   const s=await syToken();if(!s)throw new Error('signed out');
-   await syFetch('/rest/v1/money_plans?user_id=eq.'+encodeURIComponent(userId),{method:'DELETE'},s.access_token)},
-  onSnapshot:(cb,err)=>{let live=true;const tick=()=>{if(live)row().then(r=>{if(live)cb(snap(r))}).catch(e=>{if(live&&err)err(e)})};
-   tick();const iv=setInterval(tick,15000);
-   const on=()=>tick();addEventListener('online',on);addEventListener('focus',on);
-   return()=>{live=false;clearInterval(iv);removeEventListener('online',on);removeEventListener('focus',on)}}
- })};
-}
-async function connect(){
- if(!SB.anon||SB.anon.startsWith('__')){sySay('Sync is almost ready. The account key still needs to be added.');return}
- // A magic link lands back here with tokens in the address. Save them,
- // then clean the address so the tokens are not left on screen.
- const h=new URLSearchParams(location.hash.slice(1));
- if(h.get('access_token')){sySave({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),
-  expires_at:Math.floor(Date.now()/1000)+(+h.get('expires_in')||3600)});history.replaceState(null,'',location.pathname+location.search+'#more')}
- const s=await syToken();
- if(!s){syUser=null;DB=null;doc=null;$('sy-out').hidden=true;$('sy-form').hidden=false;$('sy-setpw-form').hidden=true;
-  sySay('Not signed in. Your plan is saved on this device only, and nobody else can see it.');localSay();return}
- try{const u=await syFetch('/auth/v1/user',{},s.access_token);
-  syUser=u;owner=u.id;DB=syDB(u.id);noAcc=false;
-  $('sy-out').hidden=false;$('sy-form').hidden=true;$('sy-setpw-form').hidden=false;
-  sySay('Signed in as '+(u.email||'your account')+'. Changes save to your account.');
-  watch();draw();
- }catch{sySay('Sync could not reach your account. Your plan is still saved on this device.');localSay()}
-}
-function syncInit(){
- const f=$('sy-form');if(!f)return;
- const syEmail=()=>{const email=$('sy-email').value.trim();
-  if(!email){toast('Type your email first');$('sy-email').focus();return ''}
-  if(!SB.anon||SB.anon.startsWith('__')){toast('Sync is not set up yet');return ''}
-  return email};
- const sySend=async()=>{const email=syEmail();if(!email)return;
-  $('sy-send').disabled=true;sySay('Sending your sign-in link...');
-  try{await syFetch('/auth/v1/otp?redirect_to='+encodeURIComponent(SB.redirect),
-   {method:'POST',body:JSON.stringify({email,create_user:true})});
-   sySay('Check your email and tap the sign-in link. It brings you back here. Then set a password below so the home-screen app can sign in too.')}
-  catch{sySay('That email could not be sent. Check the address, wait a minute, and try again.')}
-  $('sy-send').disabled=false};
- f.onsubmit=e=>{e.preventDefault();sySend()};
- $('sy-pass-go').onclick=async()=>{const email=syEmail();if(!email)return;
-  const password=$('sy-pass').value;
-  if(!password){toast('Type your password first');$('sy-pass').focus();return}
-  $('sy-pass-go').disabled=true;sySay('Signing in...');
-  try{const n=await syFetch('/auth/v1/token?grant_type=password',
-   {method:'POST',body:JSON.stringify({email,password})});
-   if(!n||!n.access_token)throw new Error('no session');
-   sySave({access_token:n.access_token,refresh_token:n.refresh_token,
-    expires_at:n.expires_at||Math.floor(Date.now()/1000)+(n.expires_in||3600)});
-   $('sy-pass').value='';await connect()}
-  catch{sySay('That email and password did not work. Check them and try again. If you have not set a password yet, use the sign-in link in your browser first, then set one there.')}
-  $('sy-pass-go').disabled=false};
- $('sy-signup').onclick=async()=>{const email=syEmail();if(!email)return;
-  const password=$('sy-pass').value;
-  if(password.length<8){toast('Choose a password with at least 8 characters');$('sy-pass').focus();return}
-  $('sy-signup').disabled=true;sySay('Creating your account...');
-  try{const n=await syFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(SB.redirect),
-   {method:'POST',body:JSON.stringify({email,password})});
-   if(n&&n.access_token){sySave({access_token:n.access_token,refresh_token:n.refresh_token,
-    expires_at:n.expires_at||Math.floor(Date.now()/1000)+(n.expires_in||3600)});
-    $('sy-pass').value='';await connect()}
-   else if(n&&Array.isArray(n.identities)&&n.identities.length===0){
-    sySay('An account with that email may already exist, so no new account was created. Use the sign-in link in your browser, then set a password there under Sync my plan.')}
-   else sySay('Check your email to confirm your account, then come back here and sign in with your password.')}
-  catch(e){const m=JSON.stringify(e.body||'').toLowerCase();
-   sySay(/already|registered|exists/.test(m)
-    ?'An account with that email may already exist. Use the sign-in link in your browser, then set a password there under Sync my plan.'
-    :'That account could not be created. Check the email, wait a minute, and try again.')}
-  $('sy-signup').disabled=false};
- $('sy-setpw').onclick=async()=>{
-  const password=$('sy-newpass').value;
-  if(password.length<8){toast('Choose a password with at least 8 characters');$('sy-newpass').focus();return}
-  $('sy-setpw').disabled=true;sySay('Setting your password...');
-  try{const sess=await syToken();if(!sess)throw new Error('signed out');
-   await syFetch('/auth/v1/user',{method:'PUT',body:JSON.stringify({password})},sess.access_token);
-   $('sy-newpass').value='';
-   sySay('Password set. Now open the home-screen app and sign in there with your email and this password. Your numbers will be the same.')}
-  catch{sySay('The password could not be set. Check you are still signed in, wait a minute, and try again.')}
-  $('sy-setpw').disabled=false};
- $('sy-out').onclick=async()=>{const s=sySession();
-  try{if(s)await syFetch('/auth/v1/logout',{method:'POST'},s.access_token)}catch{}
-  sySave(null);syUser=null;stop?.();stop=null;DB=null;doc=null;seen=false;
-  $('sy-out').hidden=true;$('sy-form').hidden=false;$('sy-setpw-form').hidden=true;$('sy-newpass').value='';
-  sySay('Signed out. Your plan is saved on this device only, and nobody else can see it.');localSay()};
- connect();
-}
+async function connect(){try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user&&await user.id();if(!id){noAcc=true;draw();return}noAcc=false;
+ if(owner&&owner!==id){if(example)mine=norm({});else S=norm({});dirty=false;home=null;base=null;draw()}
+ owner=id;DB=db;let at=null;try{at=await ptr().get()}catch{}
+ const code=at?.exists?at.data().code:at&&!at.metadata?.fromCache?'':home?.code;
+ if(code&&crypto.subtle){const k=await unlock(code),was=home?.code===code;if(!was){S=norm({});dirty=false;base=null}home={code,made:at?.exists?!!at.data().made:!!home?.made,...k};local()}
+ else if(home){home=null;base=null;S=norm({});dirty=false;local()}
+ watch();draw()}catch{}}
 
 let undo=null,tt=0;
 let autoMsg='';
@@ -847,12 +726,12 @@ let AF={};function calc(){
  const irr=sum(S.irr,x=>num(x.cost)/(+x.every||12)),bk=k=>sum(S.buckets.filter(b=>b.kind===k),b=>num(b.amt))*52/12,nb=bk('need'),bills=bill('need')+nb,need=bills+irr,daily=bk('want'),fixed=bill('fixed'),want=daily+fixed,owed=S.debts.filter(d=>num(d.bal)>0),mins=sum(owed,minOf),ex=owed.length?num(S.extra):0,cm=num(S.cushion.monthly);
  const save=cm+sum(S.goals.filter(g=>num(g.saved)<num(g.target)),g=>num(g.monthly)),left=inc-need-want-mins-ex-save;
  // The basics: whole dollars that add up exactly, from the same numbers as the rest of the plan.
- {const W=Math.round,I=W(inc),bl=W(bill('need')+fixed),de=W(mins),nd=W(nb),fn=W(daily),em=W(cm),ye=W(irr),xd=W(ex),go=W(save-cm),out=bl+de,sp=nd+fn,al=em+ye+xd+go,rest=I-out-sp-al,wkly=W(sum(S.buckets,b=>num(b.amt))),
+ {const W=Math.round,I=W(inc),bl=W(bill('need')+fixed),de=W(mins)+W(ex),nd=W(nb),fn=W(daily),em=W(cm),ye=W(irr),go=W(save-cm),out=bl+de,sp=nd+fn,al=em+ye+go,rest=I-out-sp-al,wkly=W(sum(S.buckets,b=>num(b.amt))),
    list=L=>L.filter(x=>x[1]).map(([t,v])=>`${t} ${$$(v)}`).join(', '),cap=t=>t?t[0].toUpperCase()+t.slice(1)+'.':'',
    R=[['You bring in',I,cap(list([['paycheques',W(chq)],['tips',I-W(chq)]])),'jobs-page',''],
     ['You pay out',out,out?cap(list([['bills',bl],['debt payments',de]])):'No bills yet. Add them on the Bills page.','my-bills','--c2'],
     ['You can spend',sp,sp?`About ${$$(wkly)} a week. ${cap(list([['groceries, gas and other needs',nd],['fun',fn]]))}`:'No weekly amounts yet. Set them on the Spend page.','plan','--c1'],
-    ['You set aside',al,al?`Money set aside so it's there when you need it. ${cap(list([['emergency money',em],['goals',go],['yearly costs like car repairs and gifts',ye],['extra on debt',xd]]))}`:'Nothing set aside yet. Pick an amount on the Savings page.','goals','--c3']];
+    ['You save',al,al?`Money you put away for later. ${cap(list([['emergency money',em],['goals',go],['yearly costs like car repairs and gifts',ye]]))}`:'No savings yet. Pick an amount on the Savings page.','goals','--c3']];
   $('ba-none').hidden=I>0;$('ba-on').hidden=!(I>0);
   $('ba-rows').innerHTML=R.map(([t,v,n,h,c])=>`<a class="ba" href="#${h}"><span>${c?`<i style="background:var(${c})"></i>`:''}${t}</span><b>${$$(v)}</b><small>${n}</small></a>`).join('')+`<div class="ba tot"><span>${rest<0?'You\'re short':'You have unallocated'}</span><b>${$$(Math.abs(rest))}</b><small>${rest<0?'Your plan uses more than you bring in. Lower your fun spending first.':rest<1?'Every dollar in your plan has a job.':'This money isn\'t in your plan yet. You could put it toward savings or debt.'}</small></div>`;
   const all=Math.max(I,out+sp+al)||1;$('ba-bar').innerHTML=[[out,'--c2'],[sp,'--c1'],[al,'--c3']].filter(x=>x[0]>0).map(([v,c])=>`<i style="width:${v/all*100}%;background:var(${c})"></i>`).join('')}
@@ -990,7 +869,7 @@ function drawChart(){const H=[...S.hist].filter(h=>/^\d{4}-\d\d$/.test(h.m)).sor
  const step=Math.ceil(H.length/Math.max(2,Math.floor((w-130)/60)));
  svg.innerHTML=`<path d="M14 ${h-34}H${w-116}" stroke="var(--line)" stroke-width="2"/>`+line('d','var(--brown)')+line('s','var(--hot)')+`<text x="${w-104}" y="${yd}">Debt ${$$(num(l.d))}</text><text x="${w-104}" y="${ys}">Saved ${$$(num(l.s))}</text>`+H.map((x,i)=>i%step?'':`<text x="${X(x.m)}" y="${h-10}" text-anchor="${i?'middle':'start'}">${nm(x.m)}</text>`).join('')}
 let cw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==cw){cw=w;drawChart()}});ro.observe($('v-progress'));
-addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.wp){W.people[d.wp].name=t.value;return}if(d.wj){W.jobs[d.wj][d.wf]=t.value;if($('su-gas'))$('su-gas').innerHTML=gasText();return}if(d.wb){const b=W.bills[d.wb];b[d.wf]=t.value;if(d.wf==='name'&&b.id.startsWith('new'))b.kind=kindOf(t.value);return}if(d.size){S.setup.size[d.size]=cnt(t.value,0);calc();changed();return}if(d.w){W[d.w]=t.value;if(d.w==='ad')W.adT=1;if(d.w==='hh'){while(W.people.length<2&&t.value==='us')W.people.push({id:uid(),name:''});if(!W.adT)W.ad=String(t.value==='us'?Math.max(W.people.length,cnt(W.ad,1)):1);if(t.value==='us'){for(const x of W.jobs)x.who=x.who||W.people[0].id;W.twho=W.twho||W.people[0].id}drawSetup();$('su-hh').focus()}if(d.w==='gasm'){drawSetup();$('su-gasm').focus()}else if($('su-gas'))$('su-gas').innerHTML=gasText();if(d.w==='rule')drawSetup();return}if(['bk','sy-email','tip-amt','sp-amt','sp-name','bl-name','bl-amt','bl-per','bl-due','bl-who','tip-who','jb-name','jb-amt','jb-freq','jb-who','jb-same','jb-next','hm-code','st-kind','st-file','bkfile','st-pic','pk-date','pk-all','sp-date'].includes(t.id))return;if(t.id==='pd-job'){pdUs();if(t.value==='tips'||wasTips){pdSet=false;pdAmt()}wasTips=t.value==='tips';calc();return}if(t.id==='pd-amt'){pdSet=true;calc();return}if(t.id==='pd-date'){pdDate=true;return}if(t.id==='tip-date'){dateSet=true;return}
+addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.wp){W.people[d.wp].name=t.value;return}if(d.wj){W.jobs[d.wj][d.wf]=t.value;if($('su-gas'))$('su-gas').innerHTML=gasText();return}if(d.wb){const b=W.bills[d.wb];b[d.wf]=t.value;if(d.wf==='name'&&b.id.startsWith('new'))b.kind=kindOf(t.value);return}if(d.size){S.setup.size[d.size]=cnt(t.value,0);calc();changed();return}if(d.w){W[d.w]=t.value;if(d.w==='ad')W.adT=1;if(d.w==='hh'){while(W.people.length<2&&t.value==='us')W.people.push({id:uid(),name:''});if(!W.adT)W.ad=String(t.value==='us'?Math.max(W.people.length,cnt(W.ad,1)):1);if(t.value==='us'){for(const x of W.jobs)x.who=x.who||W.people[0].id;W.twho=W.twho||W.people[0].id}drawSetup();$('su-hh').focus()}if(d.w==='gasm'){drawSetup();$('su-gasm').focus()}else if($('su-gas'))$('su-gas').innerHTML=gasText();if(d.w==='rule')drawSetup();return}if(['bk','tip-amt','sp-amt','sp-name','bl-name','bl-amt','bl-per','bl-due','bl-who','tip-who','jb-name','jb-amt','jb-freq','jb-who','jb-same','jb-next','hm-code','st-kind','st-file','bkfile','st-pic','pk-date','pk-all','sp-date'].includes(t.id))return;if(t.id==='pd-job'){pdUs();if(t.value==='tips'||wasTips){pdSet=false;pdAmt()}wasTips=t.value==='tips';calc();return}if(t.id==='pd-amt'){pdSet=true;calc();return}if(t.id==='pd-date'){pdDate=true;return}if(t.id==='tip-date'){dateSet=true;return}
  if(d.k){const r=S[d.k].find(x=>x.id===d.i);if(!r)return;if(d.k==='goals'&&d.f==='monthly'||d.k==='buckets'&&(d.f==='kind'||d.f==='amt'&&!/^gas\b|grocer/i.test(r.name.trim())))S.hand='1';r[d.f]=t.type==='checkbox'?t.checked:t.value;if(d.k==='jobs'&&d.f==='amt')r.since=iso(new Date());if(d.k==='buckets'&&d.f==='amt'){if(/^gas\b/i.test(r.name.trim())){S.setup.gasw=t.value;S.setup.gasm='own';if(S.setup.cars==='0'&&num(t.value)){S.setup.cars='1';S.setup.drive='yes'}}else if(/grocer/i.test(r.name)){S.setup.gro=t.value;if(num(t.value))S.setup.food='all'}}}
  else if(t.id==='tip-share')S.tip.share=t.value;else if(t.id==='tip-tax')S.tip.tax=t.value;else if(t.id==='est-night')S.tip.night=t.value;else if(t.id==='est-shifts')S.tip.shifts=t.value;else if(t.id==='est-who')S.tip.who=t.value;else if(t.id==='cu-saved')S.cushion.saved=t.value;else if(t.id==='cu-monthly'){S.cushion.monthly=t.value;S.hand='1'}else if(t.id==='extra'){S.extra=t.value;S.hand='1'}else if(t.id==='pot')S.pot=t.value;else if(t.id==='sv-trim')S.trim=t.value;else return;
  calc();changed()});
@@ -1377,13 +1256,14 @@ async function saveFile(){const t=JSON.stringify(example?mine:S),name=`money-pla
 addEventListener('click',e=>{if(e.target.closest('[data-bkfile]'))saveFile()});
 $('bkfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>5e6){toast('That file is too big to be a backup from this app');return}$('bk').value=await f.text();$('bkload').onclick();$('bk').value=''};
 navigator.storage?.persist?.().catch(()=>{});
+try{localStorage.removeItem('money-plan-sync-session')}catch{}
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const V=['afford','basics','checkin','statement','summary','jobs-page','my-bills','plan','more','tips','payday','progress','goals','debt','savings','household','words','setup'];
 function show(){const h=location.hash.slice(1),v=V.includes(h)?h:'summary';for(const x of V)$('v-'+x).classList.toggle('on',x===v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(v==='statement'?'plan':['tips','payday'].includes(v)?'jobs-page':['afford','checkin'].includes(v)?'summary':v==='savings'?'goals':['summary','basics','jobs-page','my-bills','plan','goals','debt','progress','setup'].includes(v)?v:'more')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='setup')drawSetup();scrollTo(0,0)}
 addEventListener('hashchange',show);
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({example,S:example?S:null,tip:$('tip-amt').value,W,step,jn:$('jb-name').value,ja:$('jb-amt').value,bn:$('bl-name').value,ba:$('bl-amt').value,bp:$('bl-per').value,bd:$('bl-due').value,pa:pdSet?$('pd-amt').value:'',pj:$('pd-job').value,pd:pdDate?$('pd-date').value:'',sa:$('sp-amt').value,td:dateSet?$('tip-date').value:''}));
-const start=d=>{if(d?.example&&!example){mine=S;S=norm(d.S);example=true}if(d?.W){W=d.W;step=d.step|0}draw();if(d?.jn)$('jb-name').value=d.jn;if(d?.ja)$('jb-amt').value=d.ja;if(d?.pj&&d.pj!=='tips')$('pd-job').value=d.pj;if(d?.pd){pdDate=true;$('pd-date').value=d.pd}if(d?.pa){pdSet=true;$('pd-amt').value=d.pa;calc()}if(d?.bn)$('bl-name').value=d.bn;if(d?.ba)$('bl-amt').value=d.ba;if(d?.bd)$('bl-due').value=d.bd;if(d?.bp){$('bl-per').value=d.bp;$('bl-sm').hidden=d.bp!=='s'}if(d?.tip)$('tip-amt').value=d.tip;if(d?.sa)$('sp-amt').value=d.sa;if(d?.td){dateSet=true;$('tip-date').value=d.td}show();syncInit();drawHome()};
+const start=d=>{if(d?.example&&!example){mine=S;S=norm(d.S);example=true}if(d?.W){W=d.W;step=d.step|0}draw();if(d?.jn)$('jb-name').value=d.jn;if(d?.ja)$('jb-amt').value=d.ja;if(d?.pj&&d.pj!=='tips')$('pd-job').value=d.pj;if(d?.pd){pdDate=true;$('pd-date').value=d.pd}if(d?.pa){pdSet=true;$('pd-amt').value=d.pa;calc()}if(d?.bn)$('bl-name').value=d.bn;if(d?.ba)$('bl-amt').value=d.ba;if(d?.bd)$('bl-due').value=d.bd;if(d?.bp){$('bl-per').value=d.bp;$('bl-sm').hidden=d.bp!=='s'}if(d?.tip)$('tip-amt').value=d.tip;if(d?.sa)$('sp-amt').value=d.sa;if(d?.td){dateSet=true;$('tip-date').value=d.td}show();if(window.claude?.use)connect();else{noAcc=true;drawHome()}};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 if(!example&&!home&&!S.hand&&S.setup.debt===null&&S.setup.inc>0&&S.buckets.length){const o=S;autoPlan(true);if(S!==o)changed()}
 payTick();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!typing())payTick()});setInterval(()=>{if(!typing())payTick()},6e5);
