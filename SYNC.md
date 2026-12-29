@@ -42,3 +42,33 @@ With a user access token, read:
 `GET https://fbwxysuietizihfhsiqo.supabase.co/rest/v1/money_plans?select=data,updated_at`
 with `apikey: <publishable key>` and `Authorization: Bearer <user token>`.
 RLS returns only Tim's row. Do not use or expose the service-role key.
+
+## Email code sign-in (home-screen app)
+
+On iOS a magic link opens Safari, whose storage is separate from the
+home-screen app, so the app also offers a 6-digit code: More > Sync my
+plan > enter email > "Email me a code" > type the code > "Sign in with
+code". The code is verified with `POST /auth/v1/verify`
+`{type:'email', email, token}` (fallback `type:'magiclink'`).
+
+The email only contains a code if the Supabase email templates include
+`{{ .Token }}`. In Authentication > Email Templates, set BOTH the
+"Magic link or OTP" template and the "Confirm sign up" template to
+include the code as well as the link, for example:
+
+```html
+<h2>Sign in to Money Plan</h2>
+<p>Your 6-digit sign-in code is:</p>
+<p style="font-size:28px;letter-spacing:4px"><b>{{ .Token }}</b></p>
+<p>Type that code in Money Plan under More &gt; Sync my plan. This is
+the way to sign in from the home-screen app.</p>
+<p>Or tap this link to sign in in your browser:</p>
+<p><a href="{{ .ConfirmationURL }}">Sign in to Money Plan</a></p>
+<p>The code and link expire after about an hour, and asking for a new
+one replaces the old one. If you did not ask to sign in, ignore this
+email. Nobody else can see your plan.</p>
+```
+
+Without that template change the email contains only a link and the
+code option cannot work. Do not share codes or links: anyone with one
+can sign in as that account.
