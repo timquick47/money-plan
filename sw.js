@@ -1,5 +1,5 @@
 // Keeps a copy of the app so it opens without internet. It never touches anyone's numbers.
-const C='money-plan-170d8c3c30',FILES=["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png", "overpass-400.woff2", "overpass-600.woff2", "overpass-800.woff2"];
+const C='money-plan-7dd4318c73',FILES=["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png", "overpass-400.woff2", "overpass-600.woff2", "overpass-800.woff2"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('money-plan-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
