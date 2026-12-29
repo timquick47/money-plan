@@ -15,16 +15,16 @@ App: https://timquick47.github.io/money-plan/
 - The publishable/anon key in `index.html` is public by design. Never put a
   service-role or secret key in this public repository.
 
-## One-time setup still needed
+## One-time setup (done Dec 29, 2026)
 
-1. Run `supabase.sql` in the Supabase dashboard SQL editor.
-2. Authentication > URL Configuration:
-   - Site URL: `https://timquick47.github.io/money-plan/`
-   - Redirect URL: `https://timquick47.github.io/money-plan/`
-3. Project Settings > API Keys: copy the publishable (anon) key and replace
-   `__SUPABASE_ANON_KEY__` in `index.html`. Do not use the service-role key.
-4. Optional but recommended: Authentication > Providers > Email: keep email
-   sign-in on. Magic links work with the default confirmation flow.
+1. `supabase.sql` was run in the Supabase dashboard SQL editor
+   (money_plans table + row-level security).
+2. Authentication > URL Configuration: Site URL and Redirect URL are both
+   `https://timquick47.github.io/money-plan/`.
+3. The publishable (anon) key is in `index.html`. It is public by design;
+   row-level security is what keeps each plan private. Never add a
+   service-role or secret key to this public repository.
+4. Email sign-in (magic link) is the sign-in method.
 
 ## First sign-in (preserves the phone plan)
 
