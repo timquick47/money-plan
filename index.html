@@ -279,7 +279,8 @@ button:active,.quick a:active,.acts a:active{transform:scale(.98)}
 <div class="lks"><a class="lk" href="#household"><b>My household</b><span>Add a person and manage money together</span></a><a class="lk" href="#words"><b>What do these words mean?</b><span>Money words in plain English</span></a></div>
 <div class="acts"><button id="wipe" class="wipe">Clear all</button></div>
 <h3 style="margin-top:28px">Sync my plan</h3><p class="hint" id="sy-note">Without signing in, your plan saves only on this device. Nobody else can see it. If you sign in with your email, your plan also saves to your own account, so your phone and computer see the same numbers. Only you can see your account's plan. Backups still work either way.</p>
-<form id="sy-form" class="bkf"><label>Email<input id="sy-email" type="email" autocomplete="email" placeholder="you@example.com"></label><button class="go" id="sy-send">Email me a sign-in link</button><p class="hint" style="margin:12px 0 8px">Using the app from your home screen? A link opens your browser instead, so use a code: tap <b>Email me a code</b>, then type the 6-digit code from the email here.</p><button type="button" id="sy-code-send">Email me a code</button><label style="margin-top:12px">6-digit code<input id="sy-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" placeholder="123456"></label><button type="button" class="go" id="sy-code-go">Sign in with code</button></form>
+<form id="sy-form" class="bkf"><label>Email<input id="sy-email" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password<input id="sy-pass" type="password" autocomplete="current-password" placeholder="Your Money Plan password"></label><button type="button" class="go" id="sy-pass-go">Sign in with password</button><p class="hint" style="margin:12px 0 8px">Using the app from your home screen? Sign in with your password here. A sign-in link opens your browser instead. No password yet? Use the link once in your browser, then set a password there under Sync my plan.</p><button id="sy-send">Email me a sign-in link</button></form>
+<form id="sy-setpw-form" class="bkf" hidden><p class="hint" style="margin:12px 0 8px"><b>Set a password for the home-screen app.</b> Choose at least 8 characters. Then you can sign in with your email and this password in the home-screen app, where a sign-in link cannot reach.</p><label>New password<input id="sy-newpass" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"></label><button type="button" class="go" id="sy-setpw">Set password</button></form>
 <p class="hint" id="sy-status" role="status" style="margin-top:8px"></p>
 <p class="acts" style="margin-top:8px"><button id="sy-out" hidden>Sign out of sync</button></p>
 <h3 style="margin-top:28px">Back up my plan</h3><p class="hint">Your plan is only on this device. Save a backup file every couple of weeks, and before you get a new one. It has all your numbers in it, so keep it somewhere private.</p>
@@ -587,11 +588,11 @@ async function connect(){
  if(h.get('access_token')){sySave({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),
   expires_at:Math.floor(Date.now()/1000)+(+h.get('expires_in')||3600)});history.replaceState(null,'',location.pathname+location.search+'#more')}
  const s=await syToken();
- if(!s){syUser=null;DB=null;doc=null;$('sy-out').hidden=true;$('sy-form').hidden=false;
+ if(!s){syUser=null;DB=null;doc=null;$('sy-out').hidden=true;$('sy-form').hidden=false;$('sy-setpw-form').hidden=true;
   sySay('Not signed in. Your plan is saved on this device only, and nobody else can see it.');localSay();return}
  try{const u=await syFetch('/auth/v1/user',{},s.access_token);
   syUser=u;owner=u.id;DB=syDB(u.id);noAcc=false;
-  $('sy-out').hidden=false;$('sy-form').hidden=true;
+  $('sy-out').hidden=false;$('sy-form').hidden=true;$('sy-setpw-form').hidden=false;
   sySay('Signed in as '+(u.email||'your account')+'. Changes save to your account.');
   watch();draw();
  }catch{sySay('Sync could not reach your account. Your plan is still saved on this device.');localSay()}
@@ -602,32 +603,40 @@ function syncInit(){
   if(!email){toast('Type your email first');$('sy-email').focus();return ''}
   if(!SB.anon||SB.anon.startsWith('__')){toast('Sync is not set up yet');return ''}
   return email};
- const sySend=async code=>{const email=syEmail();if(!email)return;
-  $('sy-send').disabled=true;$('sy-code-send').disabled=true;
-  sySay(code?'Sending your code...':'Sending your sign-in link...');
+ const sySend=async()=>{const email=syEmail();if(!email)return;
+  $('sy-send').disabled=true;sySay('Sending your sign-in link...');
   try{await syFetch('/auth/v1/otp?redirect_to='+encodeURIComponent(SB.redirect),
    {method:'POST',body:JSON.stringify({email,create_user:true})});
-   sySay(code?'Check your email for the 6-digit code, type it above, then tap Sign in with code. The email may also have a link; the code is the one to use in the home-screen app.':'Check your email and tap the sign-in link. It brings you back here.')}
+   sySay('Check your email and tap the sign-in link. It brings you back here. Then set a password below so the home-screen app can sign in too.')}
   catch{sySay('That email could not be sent. Check the address, wait a minute, and try again.')}
-  $('sy-send').disabled=false;$('sy-code-send').disabled=false};
- f.onsubmit=e=>{e.preventDefault();sySend(false)};
- $('sy-code-send').onclick=()=>sySend(true);
- $('sy-code-go').onclick=async()=>{const email=syEmail();if(!email)return;
-  const code=$('sy-code').value.replace(/\D/g,'');
-  if(code.length<6){toast('Type the 6-digit code from the email');$('sy-code').focus();return}
-  $('sy-code-go').disabled=true;sySay('Checking your code...');
-  const verify=type=>syFetch('/auth/v1/verify',{method:'POST',body:JSON.stringify({type,email,token:code})});
-  try{let n;try{n=await verify('email')}catch{n=await verify('magiclink')}
+  $('sy-send').disabled=false};
+ f.onsubmit=e=>{e.preventDefault();sySend()};
+ $('sy-pass-go').onclick=async()=>{const email=syEmail();if(!email)return;
+  const password=$('sy-pass').value;
+  if(!password){toast('Type your password first');$('sy-pass').focus();return}
+  $('sy-pass-go').disabled=true;sySay('Signing in...');
+  try{const n=await syFetch('/auth/v1/token?grant_type=password',
+   {method:'POST',body:JSON.stringify({email,password})});
    if(!n||!n.access_token)throw new Error('no session');
    sySave({access_token:n.access_token,refresh_token:n.refresh_token,
     expires_at:n.expires_at||Math.floor(Date.now()/1000)+(n.expires_in||3600)});
-   $('sy-code').value='';await connect()}
-  catch{sySay('That code did not work. Codes expire and a new email replaces the old code. Tap Email me a code and use the newest one.')}
-  $('sy-code-go').disabled=false};
+   $('sy-pass').value='';await connect()}
+  catch{sySay('That email and password did not work. Check them and try again. If you have not set a password yet, use the sign-in link in your browser first, then set one there.')}
+  $('sy-pass-go').disabled=false};
+ $('sy-setpw').onclick=async()=>{
+  const password=$('sy-newpass').value;
+  if(password.length<8){toast('Choose a password with at least 8 characters');$('sy-newpass').focus();return}
+  $('sy-setpw').disabled=true;sySay('Setting your password...');
+  try{const sess=await syToken();if(!sess)throw new Error('signed out');
+   await syFetch('/auth/v1/user',{method:'PUT',body:JSON.stringify({password})},sess.access_token);
+   $('sy-newpass').value='';
+   sySay('Password set. Now open the home-screen app and sign in there with your email and this password. Your numbers will be the same.')}
+  catch{sySay('The password could not be set. Check you are still signed in, wait a minute, and try again.')}
+  $('sy-setpw').disabled=false};
  $('sy-out').onclick=async()=>{const s=sySession();
   try{if(s)await syFetch('/auth/v1/logout',{method:'POST'},s.access_token)}catch{}
   sySave(null);syUser=null;stop?.();stop=null;DB=null;doc=null;seen=false;
-  $('sy-out').hidden=true;$('sy-form').hidden=false;
+  $('sy-out').hidden=true;$('sy-form').hidden=false;$('sy-setpw-form').hidden=true;$('sy-newpass').value='';
   sySay('Signed out. Your plan is saved on this device only, and nobody else can see it.');localSay()};
  connect();
 }

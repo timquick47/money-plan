@@ -24,7 +24,7 @@ App: https://timquick47.github.io/money-plan/
 3. The publishable (anon) key is in `index.html`. It is public by design;
    row-level security is what keeps each plan private. Never add a
    service-role or secret key to this public repository.
-4. Email sign-in (magic link) is the sign-in method.
+4. Sign-in methods: magic link (browser) and email + password (home-screen app).
 
 ## First sign-in (preserves the phone plan)
 
@@ -43,32 +43,20 @@ With a user access token, read:
 with `apikey: <publishable key>` and `Authorization: Bearer <user token>`.
 RLS returns only Tim's row. Do not use or expose the service-role key.
 
-## Email code sign-in (home-screen app)
+## Password sign-in (home-screen app)
 
 On iOS a magic link opens Safari, whose storage is separate from the
-home-screen app, so the app also offers a 6-digit code: More > Sync my
-plan > enter email > "Email me a code" > type the code > "Sign in with
-code". The code is verified with `POST /auth/v1/verify`
-`{type:'email', email, token}` (fallback `type:'magiclink'`).
+home-screen app. Email-code sign-in was removed Dec 29, 2026 because
+Supabase's free plan locks email templates without custom SMTP or Pro,
+so code emails would contain only a link.
 
-The email only contains a code if the Supabase email templates include
-`{{ .Token }}`. In Authentication > Email Templates, set BOTH the
-"Magic link or OTP" template and the "Confirm sign up" template to
-include the code as well as the link, for example:
+Instead: sign in once with the magic link in the browser, then under
+More > Sync my plan set a password (at least 8 characters;
+`PUT /auth/v1/user`). In the home-screen app, sign in with email +
+password (`POST /auth/v1/token?grant_type=password`). Same account,
+same synced plan. Passwords are sent only to Supabase over HTTPS and
+are never stored by the app.
 
-```html
-<h2>Sign in to Money Plan</h2>
-<p>Your 6-digit sign-in code is:</p>
-<p style="font-size:28px;letter-spacing:4px"><b>{{ .Token }}</b></p>
-<p>Type that code in Money Plan under More &gt; Sync my plan. This is
-the way to sign in from the home-screen app.</p>
-<p>Or tap this link to sign in in your browser:</p>
-<p><a href="{{ .ConfirmationURL }}">Sign in to Money Plan</a></p>
-<p>The code and link expire after about an hour, and asking for a new
-one replaces the old one. If you did not ask to sign in, ignore this
-email. Nobody else can see your plan.</p>
-```
-
-Without that template change the email contains only a link and the
-code option cannot work. Do not share codes or links: anyone with one
-can sign in as that account.
+Forgot the password? Use "Email me a sign-in link" in the browser,
+sign in with the link, then set a new password the same way.
+Do not share sign-in links: anyone with one can sign in as that account.
