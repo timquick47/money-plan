@@ -279,7 +279,7 @@ button:active,.quick a:active,.acts a:active{transform:scale(.98)}
 <div class="lks"><a class="lk" href="#household"><b>My household</b><span>Add a person and manage money together</span></a><a class="lk" href="#words"><b>What do these words mean?</b><span>Money words in plain English</span></a></div>
 <div class="acts"><button id="wipe" class="wipe">Clear all</button></div>
 <h3 style="margin-top:28px">Sync my plan</h3><p class="hint" id="sy-note">Without signing in, your plan saves only on this device. Nobody else can see it. If you sign in with your email, your plan also saves to your own account, so your phone and computer see the same numbers. Only you can see your account's plan. Backups still work either way.</p>
-<form id="sy-form" class="bkf"><label>Email<input id="sy-email" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password<input id="sy-pass" type="password" autocomplete="current-password" placeholder="Your Money Plan password"></label><button type="button" class="go" id="sy-pass-go">Sign in with password</button><p class="hint" style="margin:12px 0 8px">Using the app from your home screen? Sign in with your password here. A sign-in link opens your browser instead. No password yet? Use the link once in your browser, then set a password there under Sync my plan.</p><button id="sy-send">Email me a sign-in link</button></form>
+<form id="sy-form" class="bkf"><label>Email<input id="sy-email" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password<input id="sy-pass" type="password" autocomplete="current-password" placeholder="Your Money Plan password"></label><button type="button" class="go" id="sy-pass-go">Sign in with password</button><button type="button" id="sy-signup">Create account with password</button><p class="hint" style="margin:12px 0 8px">Using the app from your home screen? Sign in with your password here. A sign-in link opens your browser instead. No account yet? Create one with the email and password above, or use the sign-in link in your browser and set a password there.</p><button id="sy-send">Email me a sign-in link</button></form>
 <form id="sy-setpw-form" class="bkf" hidden><p class="hint" style="margin:12px 0 8px"><b>Set a password for the home-screen app.</b> Choose at least 8 characters. Then you can sign in with your email and this password in the home-screen app, where a sign-in link cannot reach.</p><label>New password<input id="sy-newpass" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"></label><button type="button" class="go" id="sy-setpw">Set password</button></form>
 <p class="hint" id="sy-status" role="status" style="margin-top:8px"></p>
 <p class="acts" style="margin-top:8px"><button id="sy-out" hidden>Sign out of sync</button></p>
@@ -546,7 +546,7 @@ const sySession=()=>{try{return JSON.parse(localStorage.getItem(SYKEY))}catch{re
 const sySave=s=>{try{s?localStorage.setItem(SYKEY,JSON.stringify(s)):localStorage.removeItem(SYKEY)}catch{}};
 async function syFetch(path,opts={},token){
  const r=await fetch(SB.url+path,{...opts,headers:{apikey:SB.anon,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(opts.headers||{})}});
- if(!r.ok)throw new Error('sync '+r.status);
+ if(!r.ok){const e=new Error('sync '+r.status);e.body=await r.json().catch(()=>null);throw e}
  return r.status===204?null:r.json().catch(()=>null);
 }
 async function syToken(){
@@ -623,6 +623,23 @@ function syncInit(){
    $('sy-pass').value='';await connect()}
   catch{sySay('That email and password did not work. Check them and try again. If you have not set a password yet, use the sign-in link in your browser first, then set one there.')}
   $('sy-pass-go').disabled=false};
+ $('sy-signup').onclick=async()=>{const email=syEmail();if(!email)return;
+  const password=$('sy-pass').value;
+  if(password.length<8){toast('Choose a password with at least 8 characters');$('sy-pass').focus();return}
+  $('sy-signup').disabled=true;sySay('Creating your account...');
+  try{const n=await syFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(SB.redirect),
+   {method:'POST',body:JSON.stringify({email,password})});
+   if(n&&n.access_token){sySave({access_token:n.access_token,refresh_token:n.refresh_token,
+    expires_at:n.expires_at||Math.floor(Date.now()/1000)+(n.expires_in||3600)});
+    $('sy-pass').value='';await connect()}
+   else if(n&&Array.isArray(n.identities)&&n.identities.length===0){
+    sySay('An account with that email may already exist, so no new account was created. Use the sign-in link in your browser, then set a password there under Sync my plan.')}
+   else sySay('Check your email to confirm your account, then come back here and sign in with your password.')}
+  catch(e){const m=JSON.stringify(e.body||'').toLowerCase();
+   sySay(/already|registered|exists/.test(m)
+    ?'An account with that email may already exist. Use the sign-in link in your browser, then set a password there under Sync my plan.'
+    :'That account could not be created. Check the email, wait a minute, and try again.')}
+  $('sy-signup').disabled=false};
  $('sy-setpw').onclick=async()=>{
   const password=$('sy-newpass').value;
   if(password.length<8){toast('Choose a password with at least 8 characters');$('sy-newpass').focus();return}
