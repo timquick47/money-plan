@@ -102,7 +102,9 @@ summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}footer{bor
 .r-irr{grid-template-columns:2fr 1fr 1fr auto}.r-spends,.r-pays{grid-template-columns:2fr 1fr 1fr auto}
 .out{grid-column:1/-1;font-size:15px}.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:6px}.meter i{display:block;height:100%;background:var(--hot)}
 label{display:block;font-size:14px;font-weight:600}
-input,select,textarea{display:block;width:100%;min-height:44px;margin-top:3px;padding:8px 10px;font:16px Overpass,system-ui,sans-serif;color:inherit;background:var(--field);border:1px solid var(--soft);border-radius:7px}
+input,select,textarea{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;margin-top:3px;padding:8px 10px;font:16px Overpass,system-ui,sans-serif;color:inherit;background:var(--field);border:1px solid var(--soft);border-radius:7px}
+/* iPhones draw date boxes wider than their column unless told not to */
+input[type=date]{-webkit-appearance:none;appearance:none}input::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
 label.ck{display:flex;gap:8px;align-items:center;min-height:44px}.ck input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--hot)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .two>div{border-top:4px solid var(--ink);padding-top:12px}
@@ -147,6 +149,7 @@ button:active,.quick a:active,.acts a:active{transform:scale(.98)}
 .pcsw{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:640px;margin:14px 0}.pcsw button{min-height:48px;border:2px solid var(--line);background:none;color:var(--ink)}.pcsw button[aria-pressed=true]{background:var(--btn);border-color:var(--ink);font-weight:800}
 .dpd{grid-column:1/-1}.dpd:empty{display:none}.dpd p{margin:0 0 8px}.dpd .ok{font-weight:800}.dpd div{display:flex;flex-wrap:wrap;gap:10px}.dpd button{margin:0;min-height:48px}
 #mblist{margin-top:16px}#mblist li{display:block}#mblist small{display:block}#mblist b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#mblist .pdb{margin:0}#mb-sum p:last-child{margin-bottom:0}
+.gmore{grid-column:1/-1}.g2{gap:12px;margin:10px 0;max-width:480px}.g2>label{border:0;padding:0}.r-goals .out p+p{margin-top:8px}@media(max-width:680px){.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.r-goals .x{order:1}.r-goals .out{order:2}}
 </style></head><body>
 <div class="sea"><header><div class="in"><h1>My money plan</h1><span id="status" role="status">Saved on this device</span></div></header>
 <nav class="in" aria-label="Sections"><a href="#summary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.500V20h5v-6h4v6h5V9.500"/></svg>Summary</a><a href="#basics"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Basics</a><a href="#jobs-page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg>Jobs</a><a href="#my-bills"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bills</a><a href="#plan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.500 8V7a3.500 3.500 0 0 1 7 0v1"/></svg>Spend</a><a href="#goals" class="m2">Savings</a><a href="#debt" class="m2">Debt</a><a href="#progress" class="m2">Charts</a><a href="#more"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</a></nav></div>
@@ -335,7 +338,7 @@ button:active,.quick a:active,.acts a:active{transform:scale(.98)}
 <div id="cuout"></div>
 <h3>Things you're saving for</h3>
 <div id="goals"></div><button data-add="goals">Add a goal</button>
-<p class="hint">Dates don't count any interest you earn, so you may get there a little sooner.</p>
+<p class="hint">Dates only count growth if you type in a yearly return. Real returns go up and down, so treat those dates as a guess.</p>
 <h3>Costs that don't come every month</h3>
 <p class="hint">Car repairs, tires, gifts, the dentist or the vet. Setting a bit aside each month keeps them off your credit card. Leave out anything already in your bills.</p>
 <p>Tap any you might have in a year, then guess what it costs.</p><div class="pick"><div class="chips" style="margin:10px 0 14px"><button type="button" data-ip="Christmas">Christmas</button><button type="button" data-ip="Birthdays">Birthdays</button><button type="button" data-ip="Vacation">Vacation</button><button type="button" data-ip="Car repairs and tires">Car repairs and tires</button><button type="button" data-ip="Clothing">Clothing</button><button type="button" data-ip="Home repairs">Home repairs</button><button type="button" data-ip="Vet">Vet</button><button type="button" data-ip="Dentist and glasses">Dentist and glasses</button><button type="button" data-ip="Yearly memberships">Yearly memberships</button><button type="button" data-ip="Electronics">Electronics</button></div></div><div id="irr"></div><button data-add="irr">Add something else</button>
@@ -419,7 +422,7 @@ const T={
  pays:{date:'',amt:'',job:'',at:''},
  tips:{date:'',amt:'',who:'',at:''},
  bills:{name:'',amt:'',per:'month',kind:'need',due:'',who:'',paid:'',pat:'',pb:''},
- goals:{name:'',target:'',saved:'',monthly:'',by:''},
+ goals:{name:'',target:'',saved:'',monthly:'',by:'',work:'',rate:''},
  debts:{name:'',bal:'',rate:'',min:'',per:'month',due:'',who:'',paid:'',pat:'',pb:''},
  irr:{name:'',cost:'',every:'12'},
  spends:{date:'',amt:'',name:'',n:'',b:'',at:'',pd:'',bk:''},
@@ -577,7 +580,7 @@ const R={
  people:r=>F('people',r,'name','Name',0)+X('people',r),
  tips:r=>F('tips',r,'date','Shift',2)+F('tips',r,'amt','Tips')+Q('tips',r,'who','Whose',whoOpts(0),'who')+X('tips',r),
  bills:r=>F('bills',r,'name','What for',0)+F('bills',r,'amt','Amount')+Q('bills',r,'per','Every',[['month','Month'],['week','Week'],['2week','2 weeks'],[twice(r.per)?r.per:'semi','Twice a month'],['quarter','3 months'],['year','Year'],['once','Just once'],[season(r.per)?r.per:'s2-11','Some months only']])+twoDays('bills',r)+(season(r.per)?[0,1].map(i=>`<label>${i?'Last month':'First month'}<select id="bills-${r.id}-m${i}" data-sm="${i}" data-si="${r.id}">${MN.map((m,n)=>`<option value="${n+1}"${season(r.per)[i]===n+1?' selected':''}>${m}</option>`).join('')}</select></label>`).join(''):'')+Q('bills',r,'kind','Need or want',[['need','Need'],['fixed','Want']])+F('bills',r,'due','Next due date',2)+Q('bills',r,'who','Who pays',whoOpts(1),'who')+X('bills',r),
- goals:r=>F('goals',r,'name','Goal',0)+F('goals',r,'target','Target')+F('goals',r,'saved','Saved')+F('goals',r,'monthly','Each month')+F('goals',r,'by','Want it by (optional)',2)+X('goals',r)+`<div class="out" id="o-${r.id}"></div>`,
+ goals:r=>F('goals',r,'name','Goal',0)+F('goals',r,'target','Target')+F('goals',r,'saved','Saved')+F('goals',r,'monthly','Each month')+F('goals',r,'by','Want it by (optional)',2)+X('goals',r)+`<details class="gmore"${num(r.work)||num(r.rate)||/retire|rrsp|rpp|pension|tfsa|fhsa|invest/i.test(r.name)?' open':''}><summary>Does work add to it, or is it invested?</summary><div class="two g2">${F('goals',r,'work','From work each month')}${F('goals',r,'rate','Yearly return %')}</div><p class="hint">From work is anything that goes in before you get your pay, like a pension, plus what your employer adds. It counts toward this goal but never comes out of your budget. Not sure about the return? Leave it blank.</p></details>`+`<div class="out" id="o-${r.id}"></div>`,
  debts:r=>F('debts',r,'name','Debt',0)+F('debts',r,'bal','Balance')+F('debts',r,'rate','Interest %')+F('debts',r,'min','Payment')+Q('debts',r,'per','How often',[['month','Once a month'],[twice(r.per)?r.per:'semi','Twice a month'],['2week','Every 2 weeks'],['week','Every week']])+twoDays('debts',r)+F('debts',r,'due','Next due date',2)+Q('debts',r,'who','Whose',whoOpts(1),'who')+X('debts',r)+`<div class="dpd" data-dpd="${r.id}"></div>`,
  irr:r=>F('irr',r,'name','What for',0)+F('irr',r,'cost','Cost')+Q('irr',r,'every','How often',[['3','Every 3 months'],['6','Twice a year'],['12','Once a year'],['24','Every 2 years'],['48','Every 4 years']])+X('irr',r),
  pays:r=>Q('pays',r,'job','From',S.jobs.map(j=>[j.id,esc(j.name||'Unnamed job')]).concat(S.jobs.some(j=>j.id===r.job)?[]:[[r.job,'Other']]))+F('pays',r,'amt','Paycheque')+F('pays',r,'date','Payday',2)+X('pays',r),
@@ -612,19 +615,20 @@ function payoff(list,extra,cmp){const d=list.map(x=>({b:num(x.bal),r:num(x.rate)
 const ROOM=.9,monthsTo=t=>{const d=new Date();return(+t.slice(0,4)-d.getFullYear())*12+ +t.slice(5,7)-1-d.getMonth()};
 function realistic(room,need,add=0,cap=Infinity){
  const debts=S.debts.map(d=>({b:num(d.bal),r:num(d.rate),m:minOf(d)})).filter(d=>d.b>0).sort((a,b)=>b.r-a.r),mins=sum(debts,d=>d.m);
- const goals=S.goals.map(g=>({g,left:Math.max(0,num(g.target)-num(g.saved)),n:isNaN(day(g.by))?null:monthsTo(g.by),done:0})).filter(g=>g.left>0);
+ const goals=S.goals.map(g=>({g,left:Math.max(0,num(g.target)-num(g.saved)),n:isNaN(day(g.by))?null:monthsTo(g.by),done:0,t:num(g.target),w:num(g.work),r:rateOf(g)})).filter(g=>g.left>0);
  let c=num(S.cushion.saved),first=null;const at={one:0,three:0,debt:0};
  for(let m=1;m<=360;m++){
   const live=debts.filter(d=>d.b>.005),base=need+sum(live,d=>d.m);let paid=0;
   if(m>1)for(const d of live)d.b*=1+d.r/1200;
   for(const d of live){const q=Math.min(d.m,d.b);d.b-=q;paid+=q}
+  for(const g of goals)if(g.left>0)g.left=Math.max(0,g.left-(g.t-g.left)*g.r-g.w);
   let pot=Math.min(Math.max(0,room+mins-paid)*ROOM,cap+mins-paid)+add;const start=pot,got={c:0,d:0,g:goals.map(()=>0)};
   const cush=(cap,x)=>{const q=Math.max(0,Math.min(cap-c,x,pot));c+=q;got.c+=q;pot-=q};
   const owe=(min,x)=>{for(const d of debts){if(d.r<=min)continue;const q=Math.min(d.b,x,pot);d.b-=q;x-=q;got.d+=q;pot-=q}};
   const give=(i,x)=>{const g=goals[i],q=Math.max(0,Math.min(g.left,x,pot));g.left-=q;got.g[i]+=q;pot-=q;return q};
   const goal=x=>{const o=goals.map((g,i)=>i).filter(i=>goals[i].left>0),dated=o.filter(i=>goals[i].n!==null).sort((a,b)=>goals[a].n-goals[b].n),un=o.filter(i=>goals[i].n===null);
-   for(const i of dated)x-=give(i,Math.min(x,goals[i].left/Math.max(1,goals[i].n-m+1)));
-   const t=sum(un,i=>goals[i].left),y=x;for(const i of un)x-=give(i,y*goals[i].left/t);
+   for(const i of dated){const g=goals[i],k=Math.max(1,g.n-m+1);x-=give(i,Math.min(x,g.w||g.r?Math.max(0,(g.t-goalAt(g.t-g.left,g.r,g.w,k-1))/goalAt(0,g.r,1,k)):g.left/k))}
+   const t=sum(un,i=>goals[i].left),y=x;if(t>0)for(const i of un)x-=give(i,y*goals[i].left/t);
    for(const i of dated)x-=give(i,x)};
   const high=debts.some(d=>d.r>8&&d.b>.005);
   if(c<base-.005){cush(base,start*.6);if(high)owe(8,start*.2);goal(start*.2)}
@@ -662,6 +666,19 @@ function drawSavings(v){
   const w=v.daily-cut;h+=`<p id="sv-gap"><b>${a?`To hit every date, you'd need about ${$$(a)} more a month.`:'Those dates aren\'t realistic right now.'}</b> ${!a?'Move the dates back or lower the targets.':a<=w*.3?'Trimming your fun spending a little could cover it.':a<=w?'That\'s a big cut to your fun spending, so a later date or a smaller target may be easier to stick with.':'That\'s more than all of your fun spending, so move a date back, lower a target or bring in more.'}</p>`}
  $('sv-when').innerHTML=h;
  suggest={c,d,g:p.goals.map((g,i)=>[g.g.id,gs[i]])};$('sv-use').hidden=Math.abs(diff)<5&&!cut}
+const rateOf=g=>(1+Math.min(20,num(g.rate))/100)**(1/12)-1,
+ goalIn=(b,t,r,x)=>{let n=0;while(b<t-.005){if(++n>1200)return 0;b=b*(1+r)+x}return n},
+ goalAt=(b,r,x,k)=>{for(let i=0;i<k;i++)b=b*(1+r)+x;return b},
+ // your own monthly amount to reach t in k months, on top of w from work
+ goalPay=(b,t,r,w,k)=>Math.max(0,(t-goalAt(b,r,w,k))/goalAt(0,r,1,k));
+function goalSay(g){const t=num(g.target),s=num(g.saved),m=num(g.monthly),w=num(g.work),r=rateOf(g),n=goalIn(s,t,r,m+w),k=isNaN(day(g.by))?null:monthsTo(g.by);
+ let h=`${$$(t-s)} to go. `;
+ if(!(m+w)&&!r)h+=k>0?`${$$(Math.ceil(goalPay(s,t,r,w,k)))} a month would get you there by ${when(k)}.`:'Add a monthly amount to see a date.';
+ else{h+=n?`<b>You'd get there in ${when(n)}</b> (${mo(n)}).`:'That would take over 100 years at this pace.';
+  if(w)h+=` That counts ${$$(m)} from you and ${$$(w)} from work each month.`;
+  if(r)h+=` It also counts ${Math.min(20,num(g.rate))}% growth a year${num(g.rate)>20?', the most the app will use':''}, which is a guess.`;
+  if(k!==null)h+=k<0?' The date you wanted has passed, so pick a new one.':n&&n<=Math.max(1,k)?` That's on time for ${when(k)}.`:k<1?'':`</p><p>By ${when(k)} you'd have about ${$$(goalAt(s,r,m+w,k))}. To make that date, you'd need about ${$$(Math.ceil(goalPay(s,t,r,w,k)-m))} more a month.`}
+ return`<p>${h}</p>`}
 const when=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.toLocaleDateString('en-CA',{month:'long',year:'numeric'})};
 const mo=n=>n+(n===1?' month':' months');
 const value=o=>{const a=num(o.amt),m=Math.min(12,Math.round(num(o.months))),r=num(o.rate),p=num(o.promo),f=num(o.fee);return[a*(p*m+r*(12-m))/1200+num(o.bonus)-(o.waive?0:f),a*r/100-f]};
@@ -775,14 +792,14 @@ let AF={},PCV='';function calc(){
  const mx=Math.max(inc,need+want+mins+ex+save,1);
  $('bars').innerHTML=[['Coming in',inc,''],['Needs',bills,''],['Now and then',irr,''],['Wants',want,'br'],['Debt',mins+ex,'hot'],['Savings',save,'hot']].map(([l,v,c])=>`<div class="bar ${c}"><span>${l}</span><i style="width:${v/mx*100}%"></i><b>${$$(v)}</b></div>`).join('');
  const base=need+mins,cs=num(S.cushion.saved),high=owed.filter(d=>num(d.rate)>8).sort((a,b)=>num(b.rate)-num(a.rate));
- const steps=[['Spend less than you bring in',inc>0&&bills+want>0&&left>=0],['Save one month of needs',base>0&&cs>=base],['Clear debt over 8% interest',inc>0&&!high.length],['Build three months of needs',base>0&&cs>=base*3],['Put money toward your goals',S.goals.some(g=>num(g.monthly)>0)]];
+ const steps=[['Spend less than you bring in',inc>0&&bills+want>0&&left>=0],['Save one month of needs',base>0&&cs>=base],['Clear debt over 8% interest',inc>0&&!high.length],['Build three months of needs',base>0&&cs>=base*3],['Put money toward your goals',S.goals.some(g=>num(g.monthly)+num(g.work)>0)]];
  const at=steps.findIndex(s=>!s[1]);
  $('route').innerHTML=steps.map(([t,d],i)=>`<li class="${d?'done':i===at?'now':''}">${t}${d?' (done)':i===at?' (you are here)':''}</li>`).join('');
  const room=left>0?` You have ${$$(left)} a month free to help with this.`:'';
  $('next').textContent=!inc?'Next step: enter the paycheque from each job, then your bills.':!(bills+want)?'Next step: add your bills and spending so you can see what\'s really left.':at===0?`Next step: find ${$$(-left)} a month. Look at your wants first (${$$(want)} a month), then call about your phone, internet and insurance.`:at===1?`Next step: build your emergency money to ${$$(base)}. You're ${$$(base-cs)} away.${room}${owed.length?' Keep making every debt payment while you do.':''}`:at===2?`Next step: put extra money on ${high[0].name||'your highest-rate debt'} at ${num(high[0].rate)}%.${room} Paying it down saves you that rate, guaranteed.`:at===3?`Next step: grow your emergency money to ${$$(base*3)}. You're ${$$(base*3-cs)} away.${room}`:at===4?'Next step: set a goal and a monthly amount on the Savings page.':'You\'re on track. Read about TFSAs and FHSAs under More, in What do these words mean, and ask work if they match RRSP savings.';
  const pc=base?Math.min(100,cs/(base*3)*100):0,gap=base*3-cs;
  $('cuout').innerHTML=base?`<div class="meter"><i style="width:${pc}%"></i></div><p>Covers ${(cs/base).toFixed(1)} months of needs and debt payments. Three months is ${$$(base*3)}${gap<=0?', and you have it.':cm?`, which you'd reach in ${when(Math.ceil(gap/cm))}.`:'. Add a monthly amount to see a date.'}</p>`:'<p class="hint">Add your bills on the Bills page to see how long this would last.</p>';
- for(const g of S.goals){const t=num(g.target),s=num(g.saved),m=num(g.monthly),n=m?Math.ceil((t-s)/m):0;$('o-'+g.id).innerHTML=t?`<div class="meter"><i style="width:${Math.min(100,s/t*100)}%"></i></div>${s>=t?'You made it.':m?`${$$(t-s)} to go. You'd get there in ${when(n)} (${mo(n)}).`:`${$$(t-s)} to go. Add a monthly amount to see a date.`}`:'Add a target amount.'}
+ for(const g of S.goals){const t=num(g.target),s=num(g.saved);$('o-'+g.id).innerHTML=t?`<div class="meter"><i style="width:${Math.min(100,s/t*100)}%"></i></div>${s>=t?'You made it.':goalSay(g)}`:'Add a target amount.'}
  const A=payoff(S.debts,ex,(a,b)=>b.r-a.r),B=payoff(S.debts,ex,(a,b)=>a.b-b.b),C=payoff(S.debts,0,(a,b)=>b.r-a.r),card=(h,p,r)=>`<div><h3>${h}</h3><p>${p}</p>${r?`<p class="mid">${when(r.n)}</p><p>${mo(r.n)}${owed.some(d=>String(d.rate??'').trim()==='')?'. Add the interest rate to see what it costs.':`, ${$$(r.int)} in interest`}</p>`:'<p class="mid">Not at this pace</p><p>Payments are too low to clear it within 50 years. Raise the payment or the extra.</p>'}</div>`;
  $('debtout').innerHTML=owed.length?`${owed.filter(d=>String(d.min??'')==='').map(d=>`<p style="margin-bottom:14px"><b>${esc(d.name.trim()||'One debt')} has no monthly payment.</b> The plan is using about ${$$(minOf(d))} a month for now. Type in the minimum from your bill, or 0 if you don't have to pay yet.</p>`).join('')}<div class="two">${card('Highest rate first','Costs the least.',A)}${card('Smallest balance first','Gives you quicker wins.',B)}</div>${A&&C&&ex&&C.int-A.int>=1&&!owed.some(d=>String(d.rate??'').trim()==='')?`<p style="margin-top:16px">Your extra ${$$(ex)} a month saves about ${$$(C.int-A.int)} in interest and ${mo(C.n-A.n)}.</p>`:''}`:'';
  const wb=(daily+nb)*12/52,wk=S.spends.filter(thisWeek),sp=sum(wk,x=>num(x.amt)),wl=wb-sp;
