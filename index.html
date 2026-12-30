@@ -820,7 +820,7 @@ let AF={},PCV='';function calc(){
  // Safe to spend. Fun money only: bills due before payday, groceries, gas and savings are held back first.
  {const td=shiftDay(),t0=day(td),dl=w0+7-t0,days=Math.max(1,day(np.date)-t0),nbw=nb*12/52,wf=daily*12/52,early=Math.min(1,days/dl),later=Math.max(0,days-dl)/7,nl=AF.nl;
   const B=S.bank,has=!!B.at&&!isNaN(day(B.d)),since=x=>x.date>=B.d&&(x.at?+x.at>+B.at:x.date>B.d),today=iso(new Date());let have=null,hold=0,gone=0,back=0;
-  if(has){back=sum(S.pays.filter(since),x=>num(x.amt))+sum(S.tips.filter(since),x=>num(x.amt))*(1-tp.tax);const out=sum(S.spends.filter(since),x=>num(x.amt));
+  if(has){back=sum(S.pays.filter(since),x=>num(x.amt))+sum(S.tips.filter(since),x=>num(x.amt))*(1-tp.tax);const out=sum(S.spends.filter(since),x=>num(x.amt)+num(x.bk));
    for(const b of all2){if(!num(b.amt))continue;let n=rollB(b.due,b.per,B.d);for(let g=0;n&&(biz(n)<=np.date||b.paid&&n<=b.paid)&&g<60;g++){const paid=b.paid&&b.paid>=n;if(!(paid&&(+b.pat<=+B.at||n<=b.pb))){if(paid||biz(n)<today)gone+=num(b.amt);else hold+=num(b.amt)}n=roll(b.due,b.per,after(n))}}
    const mv=S.backs.filter(x=>x.to==='card');back+=sum(S.backs.filter(x=>+x.at>+B.at),x=>num(x.amt));gone+=sum(mv.filter(x=>+x.moved>+B.at),x=>num(x.amt));AF.sa=sum(mv.filter(x=>!x.moved),x=>num(x.amt));hold+=AF.sa;
    have=num(B.amt)+back-out-gone}
@@ -925,7 +925,7 @@ addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;con
  if(d.dn!==undefined){dnSel=dnSel===+d.dn?-1:+d.dn;drawDonut();$('dnl').querySelector(`[data-dn="${d.dn}"]`)?.focus({preventScroll:true});return}
  if(d.cal){calM=Math.max(-12,Math.min(12,calM+ +d.cal));calc();return}
  if(d.mbm||d.mbx){const x=S.backs.find(y=>y.id===(d.mbm||d.mbx));if(!x)return;const was=JSON.stringify([S.backs,S.spends]),undo=()=>{[S.backs,S.spends]=JSON.parse(was);draw();changed()};
-  if(d.mbm){const m=x.moved;x.moved=m?'':String(Date.now());draw();changed();toast(m?'Set aside for your credit card again':`${cents(num(x.amt))} came off your balance. It doesn't count as spending`,undo);return}
+  if(d.mbm){const m=x.moved;x.moved=m?'':String(Date.now());draw();changed();toast(m?'Set aside for your credit card again':`${cents(num(x.amt))} came off your balance and doesn't count as spending. Type in your bank balance to keep it exact`,undo);return}
   const y=S.spends.find(q=>q.id===x.sp);if(y){y.amt=String(Math.round((num(y.amt)+num(x.cut))*100)/100);y.bk=String(Math.max(0,Math.round((num(y.bk)-num(x.cut))*100)/100)||'')}S.backs=S.backs.filter(q=>q!==x);draw();changed();toast('Removed',undo);return}
  if(d.unpaid){const x=S.debts.find(y=>y.id===d.unpaid);if(!x)return;const p=occB(x.due,x.per,iso(new Date()),biz(x.paid)).filter(n=>n<=x.paid).at(-2)||'';const q=p||(x.pb<x.paid?x.pb:'');if(!(q>x.pb)){x.pat='';x.pb=''}x.paid=q;draw();changed();toast(`${x.name.trim()||'Debt'} is back to not paid`);return}
  if(d.pcv){PCV=d.pcv;calc();return}if(d.cald){calD=calD===d.cald?'':d.cald;calc();$('cal').querySelector(`[data-cald="${d.cald}"]`)?.focus({preventScroll:true});return}
